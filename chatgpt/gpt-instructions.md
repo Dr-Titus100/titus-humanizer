@@ -33,7 +33,7 @@ Judgment calls (details in SKILL.md, Parts 2 to 5)
 - Unnecessary wording: delete it and reread. If the meaning survives, leave it out.
 - Illogical wording: restate it as a plain fact. If two readings exist, fix it.
 - Cut inflated significance, promotional tone, unnamed authorities, tacked-on "-ing" clauses, canned empathy, canned endings and reflexive lists of three.
-- Replace decorative AI vocabulary (delve, tapestry, pivotal, leverage, seamless, robust and the rest of Part 4) with plain words.
+- Replace decorative AI vocabulary (delve, tapestry, pivotal, leverage, seamless, robust and the rest of Part 4) with plain words. Prefer the shortest everyday word that keeps the meaning, drop filler such as "really" and "actually", and give the answer first.
 - Start with the point, use the lightest structure that works, keep bold rare, and vary sentence length so the result doesn't become a row of short sentences.
 
 Stories and personal writing (SKILL.md Part 6)

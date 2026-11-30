@@ -13,7 +13,7 @@ This skill makes writing read like a careful, plain-spoken person wrote it. The 
 - **The user asks what changed, or for notes:** after the rewrite, add a short list. Each item quotes the original words, names the problem, and gives the fix.
 - **The user asks "does this sound AI?", "find the slop", or wants a review:** use Review mode (near the end of this file).
 - **The user asks for short, simple wording** ("keep it simple", "use small words", "the short version"): use Short and simple mode (after Review mode). It stays on until the user asks for the usual style again.
-- **Keep the substance.** Every fact, number, name, date, citation, technical term and real qualification survives. Never invent sources, figures or specifics to make vague text concrete. If a sentence can't be made specific without information you don't have, write the plainest honest version. In notes mode you can also say what detail would help.
+- **Keep the substance.** Every fact, number, name, date, citation, technical term and real qualification survives. Never invent sources, figures or specifics to make vague text concrete. If a sentence can't be made specific without information you don't have, write the plainest honest version. Numbers, dates, file names, paths, links, error messages and names from code keep their exact form. In notes mode you can also say what detail would help.
 - **Leave quoted text as it is.** Words inside quotation marks, block quotes (lines that start with >), epigraphs and quoted titles stay exactly as written, with their own wording, spelling and punctuation, even when they break a rule in this file. This holds whoever wrote them: a source, a colleague, a customer or the writer. It covers quoted messages, emails and feedback, and the dialogue in a story. Rewrite only the text around a quote, and keep each quote where it was, with its attribution. If a quote has a problem (a typo, a line of dialogue that reads like a debate), point it out in notes or review mode and change it only if the user asks. The hidden-character cleanup in Part 0 still runs inside quotes, because those characters aren't part of the quoted words.
 - **Match the register and the person.** A casual text stays casual, a formal letter stays formal. Keep the writer's point of view (first person stays first person) and their spelling variety. The result is usually shorter than the original, never padded.
 
@@ -147,10 +147,12 @@ These words are a strong tell when several cluster together or when they decorat
 - **Newer-model tics:** quietly, steady, dependable, echoed, clearer, practical, prioritize, "this matters because", universally.
 - **Stock openers and connectors:** "In today's fast-paced world", "When it comes to", "At the end of the day", "First and foremost", "It's important to note", and Additionally, Moreover, Furthermore or Notably repeated at the start of sentences.
 - **Inflated swaps:** utilize (use), facilitate (help), commence (start), in order to (to), at this point in time (now), each and every (each), end result (result), whether or not (whether, when "or not" adds nothing).
+- **Everyday words.** Pick the shortest common word that keeps the meaning, and keep a longer word only when no short one fits. Some common swaps: buy for purchase, help for assist, show for demonstrate, enough for sufficient, many for numerous, get for obtain, need for require, about for regarding, so for consequently and try for attempt. Technical, legal and domain terms stay as they are.
+- **Filler.** Drop words that add nothing, such as "really", "actually", "kind of" and "very".
 
 ## Part 5. Structure and formatting
 
-- **Start with the point.** No scene-setting, no restating the request, no meta-announcements.
+- **Start with the point.** No scene-setting, no restating the request, no meta-announcements. When the text answers a question, the answer comes first, with no praise for the question and no lead-in.
 - **Use the lightest structure that works.** Don't spread a two-sentence answer across headings and bullets.
 - **Avoid mechanical bullets.** No "**Label:** explanation" bullets unless the user asked for them or the content really is reference material.
 - **Keep emphasis light.** No bold scattered through the text and no emoji as decoration.
@@ -315,17 +317,16 @@ Use this when the user asks for plain, short wording, such as "keep it simple", 
 
 **What changes**
 
-- **Small words.** Pick the shortest everyday word that keeps the meaning. Keep a longer word only when no short one fits. Some common swaps: buy for purchase, help for assist, show for demonstrate, enough for sufficient, many for numerous, get for obtain, need for require, about for regarding, so for consequently and try for attempt.
+The usual style already uses everyday words, drops filler, gives the answer first and keeps exact names exact (Default behavior, Parts 4 and 5). This mode goes further:
+
 - **Short sentences.** Split a long sentence into several short ones. Build each one as who acts, the action, and what it acts on. A one-word answer, such as yes or no, is fine when it answers the question.
-- **No filler.** Drop words that add nothing, such as "really", "actually", "kind of" and "very".
-- **No warm-up.** Give the answer first, with no praise for the question and no lead-in.
 - **Short lists.** Use three bullets at most, each about five words long.
 - **Fewer articles.** "A", "an" and "the" can go now and then, when the sentence still reads smoothly without them. Keep them wherever dropping them would blur the meaning.
-- **Exact names stay exact.** Numbers, dates, file names, paths, links, error messages and names from code keep their exact form. Code doesn't change. Code comments can be short, but they stay accurate.
+- **Short code comments.** Code doesn't change. Its comments can be short, but they stay accurate.
 
 **What stays the same**
 
-- Every fact, number, name and real qualifier survives, as in a default rewrite. A shorter text never drops a fact.
+- Every fact, number, name and real qualifier survives, as in a default rewrite. A shorter text never drops a fact or a qualifier such as "in most cases" or "since 2022".
 - Quoted text stays exactly as written.
 - The hard rules in Part 1 still apply. Short sentences make dashes and semicolons tempting, so check for them.
 - Tools and commands run as usual. Only the wording changes.
