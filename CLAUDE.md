@@ -3,8 +3,8 @@
 ## Branches
 - Push every change to the `dev` branch. Don't create a new branch for each change.
 - Before you start, bring `dev` up to date with `main`.
-- When the tests pass on `dev` (both `test (3.9)` and `test (3.13)` on that commit), move `main` to the same commit with `git push origin dev:main`. This needs no pull request and no approval from the repository owner.
-- `main` is protected. GitHub blocks force pushes and deletion, and a commit reaches `main` only after its tests pass. If GitHub rejects the push because `main` has moved, merge `main` into `dev`, push `dev`, wait for the tests and push again. Never force-push.
+- Never push to `main` directly. When the change is ready, open a pull request from `dev` to `main`. The repository owner reviews and merges every pull request.
+- `main` is protected. GitHub blocks force pushes and deletion, and a pull request can merge only after `test (3.9)` and `test (3.13)` pass. If the pull request falls behind `main`, merge `main` into `dev` and push `dev`. Never force-push.
 - The repository owner publishes releases.
 
 ## Writing
