@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.3.0 (2026-11-29)
 
 - A new Short and simple mode writes with small words, short sentences, no filler and lists of three bullets at most, when the user asks for it. It stays on until the user asks for the usual style again. Facts, quoted text, numbers, paths and code stay exact, and the hard rules still apply. The README, the ChatGPT instructions and the skill description mention it.
 - The usual style now also picks the shortest everyday word that keeps the meaning, drops filler such as "really" and "actually", and gives the answer first when the text answers a question. Rows of short sentences, dropped articles and the three-bullet limit stay in Short and simple mode.
