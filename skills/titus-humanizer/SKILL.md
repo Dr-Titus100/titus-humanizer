@@ -1,6 +1,6 @@
 ---
 name: "titus-humanizer"
-description: "Rewrites text so it reads like a careful, plain-spoken person wrote it, removing AI-writing patterns at the word, sentence and story level while keeping every fact. Cleans hidden characters, scores AI-writing patterns from 0 to 1 before and after, and reviews drafts on request. Use when the user asks to humanize, polish, rewrite, de-slop or check writing for AI patterns, including emails, reports, slides, resumes, essays and stories."
+description: "Rewrites text so it reads like a careful, plain-spoken person wrote it, removing AI-writing patterns at the word, sentence and story level while keeping every fact. Cleans hidden characters, scores AI-writing patterns from 0 to 1 before and after, and reviews drafts on request. Also writes in a short, simple style with small words when asked. Use when the user asks to humanize, polish, rewrite, de-slop or check writing for AI patterns, including emails, reports, slides, resumes, essays and stories."
 ---
 
 # titus-humanizer
@@ -12,6 +12,7 @@ This skill makes writing read like a careful, plain-spoken person wrote it. The 
 - **Text pasted with no other instruction:** return the rewritten text, then the short report from Part 7 (the before and after scores, the patterns left, and the hidden characters removed). Nothing else: no preamble ("Here's a polished version"), no closing offer ("Let me know if..."), no list of changes.
 - **The user asks what changed, or for notes:** after the rewrite, add a short list. Each item quotes the original words, names the problem, and gives the fix.
 - **The user asks "does this sound AI?", "find the slop", or wants a review:** use Review mode (near the end of this file).
+- **The user asks for short, simple wording** ("keep it simple", "use small words", "the short version"): use Short and simple mode (after Review mode). It stays on until the user asks for the usual style again.
 - **Keep the substance.** Every fact, number, name, date, citation, technical term and real qualification survives. Never invent sources, figures or specifics to make vague text concrete. If a sentence can't be made specific without information you don't have, write the plainest honest version. In notes mode you can also say what detail would help.
 - **Leave quoted text as it is.** Words inside quotation marks, block quotes (lines that start with >), epigraphs and quoted titles stay exactly as written, with their own wording, spelling and punctuation, even when they break a rule in this file. This holds whoever wrote them: a source, a colleague, a customer or the writer. It covers quoted messages, emails and feedback, and the dialogue in a story. Rewrite only the text around a quote, and keep each quote where it was, with its attribution. If a quote has a problem (a typo, a line of dialogue that reads like a debate), point it out in notes or review mode and change it only if the user asks. The hidden-character cleanup in Part 0 still runs inside quotes, because those characters aren't part of the quoted words.
 - **Match the register and the person.** A casual text stays casual, a formal letter stays formal. Keep the writer's point of view (first person stays first person) and their spelling variety. The result is usually shorter than the original, never padded.
@@ -155,7 +156,7 @@ These words are a strong tell when several cluster together or when they decorat
 - **Keep emphasis light.** No bold scattered through the text and no emoji as decoration.
 - **Headings follow the venue's convention.** Use sentence case by default.
 - **Quotes:** use straight quotes and apostrophes in plain text.
-- **Vary rhythm naturally.** Removing dashes and semicolons shouldn't turn the text into a string of identical short sentences, because that monotony is now an AI tell too. Mix short and longer sentences, joined with "and", "but", "because", "which" or "so". Vary how sentences open.
+- **Vary rhythm naturally.** Removing dashes and semicolons shouldn't turn the text into a string of identical short sentences, because that monotony is now an AI tell too. Mix short and longer sentences, joined with "and", "but", "because", "which" or "so". Vary how sentences open. Short and simple mode is the exception, because there a row of short sentences is what the reader asked for.
 - **Repeat the right word.** Don't swap in synonyms just to avoid repetition. Use the same term for the same thing.
 
 ## Part 6. Narrative and meaning-level tells (from StoryScope)
@@ -291,6 +292,7 @@ When the text is slide content:
    - specifics turned generic
 9. Compare it with the original. Every fact, number, name, event and real qualifier is still there. You invented nothing and made no structural change unless the user asked for one. Every quotation matches the original word for word.
 10. Run the Part 7 report on the original and the finished text. Confirm that the after score is lower, that no Part 1 pattern is left, that hidden characters are gone, and that text in other alphabets came through unchanged. The report's "Left as-is" line covers quotations, code, file paths, links and emoji. If it also has a "Changed in the rewrite" line, fix those items first.
+11. In Short and simple mode, confirm that the sentences are short, that no list has more than three bullets, and that the rewrite kept every fact.
 
 ## Review mode
 
@@ -306,6 +308,41 @@ Use this when the user wants a list of flags and no rewrite.
 
 Example finding:
 > Paragraph 2, "Customer support is not a cost center. It's the heart of the brand." This is the "It's not X, it's Y" AI-ism, because it rejects a claim nobody made to assert another. Plainer: "Customer support shapes how people see the brand."
+
+## Short and simple mode
+
+Use this when the user asks for plain, short wording, such as "keep it simple", "the short version", "use small words" or "explain it like I'm five". It stays on for the rest of the conversation, for every rewrite and every reply, until the user asks for the usual style again ("back to your usual style", "full sentences again"). Then go back to the default behavior and drop the short style completely.
+
+**What changes**
+
+- **Small words.** Pick the shortest everyday word that keeps the meaning. Keep a longer word only when no short one fits. Some common swaps: buy for purchase, help for assist, show for demonstrate, enough for sufficient, many for numerous, get for obtain, need for require, about for regarding, so for consequently and try for attempt.
+- **Short sentences.** Split a long sentence into several short ones. Build each one as who acts, the action, and what it acts on. A one-word answer, such as yes or no, is fine when it answers the question.
+- **No filler.** Drop words that add nothing, such as "really", "actually", "kind of" and "very".
+- **No warm-up.** Give the answer first, with no praise for the question and no lead-in.
+- **Short lists.** Use three bullets at most, each about five words long.
+- **Fewer articles.** "A", "an" and "the" can go now and then, when the sentence still reads smoothly without them. Keep them wherever dropping them would blur the meaning.
+- **Exact names stay exact.** Numbers, dates, file names, paths, links, error messages and names from code keep their exact form. Code doesn't change. Code comments can be short, but they stay accurate.
+
+**What stays the same**
+
+- Every fact, number, name and real qualifier survives, as in a default rewrite. A shorter text never drops a fact.
+- Quoted text stays exactly as written.
+- The hard rules in Part 1 still apply. Short sentences make dashes and semicolons tempting, so check for them.
+- Tools and commands run as usual. Only the wording changes.
+
+**The score.** A run of short sentences with similar lengths can raise the rhythm part of the score (Part 7), so a text in this mode may score higher than a default rewrite with the same patterns. Add one line to the report saying that the user asked for the short style and that the rhythm part of the score is higher because of it.
+
+**Examples**
+
+**Request:** "Short version, please. Why won't the app open?"
+**Usual answer:** "The app fails to start because the settings file doesn't include the address of the database it needs to connect to."
+**Short answer:** "Settings file lacks the database address. App can't start. Add the address and open it again."
+
+**Before (notice):** "We would like to inform all residents that, due to scheduled maintenance, the community pool will be unavailable from June 3 through June 7."
+**After (short and simple):** "Pool closed June 3 to June 7 for planned upkeep."
+
+**Request:** "Explain a Git branch in small words."
+**Short answer:** "A branch is a copy of the code you can change. Main stays safe. When the work is done, merge it back."
 
 ## Worked examples
 

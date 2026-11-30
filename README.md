@@ -71,6 +71,7 @@ Once it's installed, ask in plain words. The skill loads when the request fits.
 | "Rewrite this and tell me what you changed" | The rewrite, then a short list of what changed and why |
 | "Does this sound like AI?" or "Review this" | The score, then a list of problems, each quoted with its location, category and a plainer version |
 | "Here's my revised draft" after a review | Old and new scores, plus which problems the revision fixed, which remain and which are new |
+| "Keep it short and simple" or "Use small words" | Short sentences and everyday words, with every fact kept. The style stays on until you ask for the usual style again |
 | "Do a deeper rewrite of this story" | A rewrite that may also reorder or trim scenes, using only material already in the draft |
 
 ## Installation
