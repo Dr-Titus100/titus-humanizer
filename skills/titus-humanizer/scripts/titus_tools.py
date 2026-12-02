@@ -605,6 +605,11 @@ def score(text):
 
 COMMON_WORDS_FILE = "common_words.txt"
 COMMON_LIST_SIZE = 5000
+# Rare-word boost mode treats a share under LOW_SHARE as low, for texts of at least BOOST_MIN_WORDS words.
+# Plain human prose in the tests sits from about 2% to 14%, so 8% marks the plain end of that range.
+LOW_SHARE = 0.08
+BOOST_TARGET = 0.10
+BOOST_MIN_WORDS = 100
 _SENTENCE_START = re.compile(r"(?:\A|[.!?][\"'\u201d\u2019)\]]*|\n)\s*(?:[-*\u2022]\s+)?$")
 
 
@@ -669,6 +674,18 @@ def _word_list(words, limit=15):
     return ", ".join(shown) + (f" and {more} more" if more > 0 else "") if shown else "none"
 
 
+def is_low_share(r):
+    """True when Rare-word boost mode would treat the share as low."""
+    return r["share"] is not None and r["words"] >= BOOST_MIN_WORDS and r["share"] < LOW_SHARE
+
+
+def _low_line(r):
+    if not is_low_share(r):
+        return None
+    return (f"Low for Rare-word boost mode: under {round(LOW_SHARE * 100)}%. "
+            f"The mode aims for about {round(BOOST_TARGET * 100)}%.")
+
+
 def rarity_report(original, rewrite=None, common=None):
     """The rarity command's output for one text, or for an original and its rewrite."""
     common = common if common is not None else load_common_words()
@@ -678,6 +695,9 @@ def rarity_report(original, rewrite=None, common=None):
         lines.append(f"Rare-word share: {_share_line(before)} of {before['words']} words "
                      f"are outside the {COMMON_LIST_SIZE:,} most common English words")
         lines.append(f"Rare words: {_word_list(before['rare'])}")
+        low = _low_line(before)
+        if low:
+            lines.append(low)
     else:
         after = rarity(clean(rewrite)[0], common)
         lines.append(f"Rare-word share: {_share_line(before)} before, {_share_line(after)} after "
@@ -690,6 +710,9 @@ def rarity_report(original, rewrite=None, common=None):
         if part4:
             lines.append(f"Dropped on purpose (Part 4 words): {_word_list(part4)}")
         lines.append(f"Rare words the rewrite added: {_word_list(added)}")
+        low = _low_line(after)
+        if low:
+            lines.append(low)
     lines.append("There is no normal range. The share depends on the topic and the genre, so compare a rewrite "
                  "with its own original.")
     lines.append(NOT_A_DETECTOR)

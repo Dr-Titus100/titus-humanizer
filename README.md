@@ -78,7 +78,8 @@ Once it's installed, ask in plain words. The skill loads when the request fits.
 | "Give me feedback only" | Each problem quoted with its location, plus a question that helps you fix it yourself. No replacement wording |
 | "Here's my revised draft" after a review | Old and new scores, plus which problems the revision fixed, which remain and which are new |
 | "Keep it short and simple" or "Use small words" | Short sentences and everyday words, with every fact kept. It suits readability and may not suit formal writing. The style applies to that request. Say "keep it simple from now on" to keep it on until you ask for the usual style again |
-| "Check word rarity" or "Run the rarity check" | The share of words outside the 5,000 most common English words, before and after, and the less common words the rewrite dropped, so the skill can put your own words back. It applies to that request. Say "run the rarity check every time" to keep it on |
+| "Check word rarity" or "Run the rarity check" | The share of words outside the 5,000 most common English words, before and after, and the less common words the rewrite dropped, so the skill can put your own words back. A check on its own reports and changes nothing. It applies to that request. Say "run the rarity check every time" to keep it on |
+| "Use less common words" or "Boost the rare words" | A pass over the whole text that swaps vague common words for exact, less common ones when the rare-word share is under 8%, aiming for about 10%. It keeps the meaning and register, never uses the AI-vocabulary list and lists each change so you can undo it. It applies to that request unless you ask to keep it on |
 | "Do a deeper rewrite of this story" | A rewrite that may also reorder or trim scenes, using only material already in the draft |
 
 ## Installation

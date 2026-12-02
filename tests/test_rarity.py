@@ -77,6 +77,17 @@ class Output(unittest.TestCase):
         self.assertIn("Dropped on purpose (Part 4 words): testament, additionally, underscores, pivotal", out)
         self.assertIn("Rare words the rewrite added: readings", out)
 
+    def test_low_share_line(self):
+        plain = ("We moved the reading group to Thursday because the old day did not work for most of us. "
+                 "The room is the same and we still start at four. Bring a question or two about the book. "
+                 "I will bring tea this week, and after that we can take turns again like we used to do. ") * 2
+        r = tools.rarity(plain, COMMON)
+        self.assertTrue(tools.is_low_share(r))
+        self.assertIn("Low for Rare-word boost mode: under 8%.", tools.rarity_report(plain, common=COMMON))
+        self.assertFalse(tools.is_low_share(tools.rarity(plain[:200], COMMON)))
+        out, _ = run_cli("rarity", os.path.join(FIXTURES, "drafts", "garden_post.txt"))
+        self.assertNotIn("Low for", out)
+
     def test_part_4_words(self):
         for word in ("leverage", "pivotal", "moreover", "utilize"):
             self.assertTrue(tools.is_part4_word(word), word)
