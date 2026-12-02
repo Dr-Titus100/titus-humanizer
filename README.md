@@ -1,6 +1,6 @@
 # titus-humanizer
 
-titus-humanizer is an editing skill for Claude and ChatGPT. It edits text so it reads like a careful, plain-spoken person wrote it, and it keeps every fact, number and name from the original. By default it edits lightly. It keeps each sentence that already works, along with your word choices, hedges and opinions, and changes only the wording that breaks a rule. Before editing, it strips hidden characters such as zero-width spaces. After editing, it scores the original and the new version from 0 to 1 for AI-writing patterns, so you can see what changed. It can also review a draft and list each pattern it finds, with a plainer version of each line.
+titus-humanizer is an editing skill for Claude and ChatGPT. It edits text so it reads like a careful, plain-spoken person wrote it, and it keeps every fact, number and name from the original. By default it edits lightly. It keeps each sentence that already works, along with your word choices, hedges and opinions, and changes only the wording that breaks a rule. Before editing, it strips hidden characters such as zero-width spaces. After editing, it gives the original and the new version an AI-habit score from 0 to 1, so you can see what changed. It can also review a draft and list each pattern it finds, with a plainer version of each line.
 
 It works on emails, reports, slide decks, resumes, papers, cover letters, personal statements, blog posts and fiction.
 
@@ -23,11 +23,15 @@ You can also try it without installing anything at [titusnyarkonde.com](https://
 The report under that rewrite, as the script printed it:
 
 ```
-AI-pattern score: 0.56 (medium) before, not scored (19 words, needs at least 30) after
-Patterns before: em dash x1, reject-then-assert x1, passive voice (heuristic) x1, chatbot residue x1
+AI-habit score: 0.56 (medium) before, not scored (19 words, needs at least 30) after
+Patterns before: em dash x1, reject-then-assert x1, chatbot residue x1, passive voice (check in context) x1
 Patterns left after: none
+Hard-rule patterns left: none
+Rhythm check on the rewrite: passed
+Words kept from the original: 11%
 Hidden characters removed: none
 Note: the text is short, so the script dampened the score and it is less reliable.
+titus-humanizer is a humanizer skill. It isn't an AI detector.
 ```
 
 **Before (story):**
@@ -43,10 +47,10 @@ None of the rewrites add facts. When a draft is vague and the details aren't ava
 The skill cleans the text, checks it at three levels, fixes what it finds and then measures the result.
 
 1. Hidden-character cleanup. Text pasted from AI tools, PDFs and web pages often carries characters you can't see: zero-width spaces, byte-order marks, text-direction controls, odd spaces and look-alike letters such as a Cyrillic "а" inside an English word. They break search, spell-check and word counts. The skill removes them and leaves emoji, other alphabets, code, links and file paths as they are.
-2. Seven hard rules for patterns that never appear in the output. The punctuation rule bans em dashes, semicolons, en dashes or hyphens used as a break between clauses, dots and vertical bars used to separate items on one line, and arrows in prose. The other six cover "it's not X, it's Y" framing, passive voice that hides who acted, command-style titles, slogans, hedges such as "illustrative" on real numbers, and chatbot lines such as "I hope this helps".
-3. Judgment calls on wording, sorted into five categories: awkward, flowery, vague, unnecessary and illogical. Each category comes with a test, such as "would you say this out loud to a colleague?", and examples of wording that passes and wording that fails. The skill also cuts inflated significance ("a pivotal moment"), promotional tone, unnamed authorities ("experts say"), stock AI vocabulary such as "delve", "leverage" and "seamless", and formulaic habits such as stock openers, canned endings and reflexive lists of three.
+2. Six hard rules for patterns that never appear in the output. The punctuation rule bans em dashes, semicolons, en dashes or hyphens used as a break between clauses, dots and vertical bars used to separate items on one line, and arrows in prose, and it asks for the other marks where they fit: a real question, parentheses for an aside, a colon before a list. The other five cover "it's not X, it's Y" framing, command-style titles, slogans, hedges such as "illustrative" on real numbers, and chatbot lines such as "I hope this helps".
+3. Judgment calls on wording, sorted into five categories: awkward, flowery, vague, unnecessary and illogical. Each category comes with a test, such as "would you say this out loud to a colleague?", and examples of wording that passes and wording that fails. The skill names who acted where passive voice hides it, and allows the passive where the genre expects it, as in a methods section or a lab report. It also cuts inflated significance ("a pivotal moment"), promotional tone, unnamed authorities ("experts say"), stock AI vocabulary such as "delve", "leverage" and "seamless", and formulaic habits such as stock openers, canned endings and reflexive lists of three.
 4. Story-level patterns for narrative and reflective writing. AI-written stories tend to state their moral, show fear through a stack of body sensations, make the weather match the mood and tie up every thread. The skill cuts these, keeps the writer's real names and odd details, and suggests bigger structural changes without making them unless you ask.
-5. An AI-pattern score from 0 to 1, run on the original and on the rewrite. Most of the score comes from how densely the text uses the patterns above. Sentence rhythm, repeated sentence openings and word variety make up the rest. Scores of 0.60 and up count as high, and the skill takes another pass at the flagged spots when the rewrite still scores high.
+5. An AI-habit score from 0 to 1, run on the original and on the rewrite. Most of the score comes from how densely the text uses the patterns above. Sentence rhythm, repeated sentence openings and word variety make up the rest, and resumes and slides skip the rhythm part. Scores of 0.60 and up count as high. The report also lists any hard-rule pattern left, checks the rewrite's sentence rhythm and gives the share of your words the rewrite kept. The skill takes a second pass only when a hard-rule pattern is left. When none is left but the score is still high, it says so and asks whether you want a second pass.
 
 Each rewrite ends with a self-check against the original, so no fact, number, name or real qualification goes missing.
 
@@ -59,7 +63,7 @@ The script has two known limits, and both are rare in real writing. In both, par
 - Three levels of quotes that reuse straight double quotes, as in "Ama said, 'Kofi said "fine" twice.'"
 - A straight double quote used as an inch mark inside a quotation, as in "the 12" model is robust". The script reads 12" as the end of the quotation.
 
-The skill aims at clear, specific writing. The score counts patterns. It doesn't measure quality, it isn't the output of GPTZero, Turnitin or any other detector, and a low score doesn't prove a person wrote the text. The cleanup removes invisible characters, but it does not remove file metadata. This skill does not target AI watermarks.
+The skill aims at clear, specific writing. titus-humanizer is a humanizer skill. It isn't an AI detector. The score counts patterns. It doesn't measure quality, and a low score doesn't prove a person wrote the text. The cleanup removes invisible characters, but it does not remove file metadata. This skill does not target AI watermarks.
 
 ## Using it
 
@@ -67,13 +71,13 @@ Once it's installed, ask in plain words. The skill loads when the request fits.
 
 | You ask | You get |
 | --- | --- |
-| "Humanize this:" followed by your text | A light edit that keeps your sentences where they already work, a short report (the scores before and after, the patterns left and the hidden characters removed) and two or three questions about details that would make the text more specific |
+| "Humanize this:" followed by your text | A light edit that keeps your sentences where they already work, a short report (the scores before and after, the patterns left, a rhythm check, the share of your words kept and the hidden characters removed) and two or three questions about details that would make the text more specific |
 | "Rewrite this fully" | A full rewrite in plain wording, with every fact kept. Use it for a draft a model wrote |
 | "Rewrite this and tell me what you changed" | The rewrite, then a short list of what changed and why |
 | "Does this sound like AI?" or "Review this" | The score, then a list of problems, each quoted with its location, category and a plainer version |
 | "Give me feedback only" | Each problem quoted with its location, plus a question that helps you fix it yourself. No replacement wording |
 | "Here's my revised draft" after a review | Old and new scores, plus which problems the revision fixed, which remain and which are new |
-| "Keep it short and simple" or "Use small words" | Short sentences and everyday words, with every fact kept. It suits readability and may not suit formal writing. The style stays on until you ask for the usual style again |
+| "Keep it short and simple" or "Use small words" | Short sentences and everyday words, with every fact kept. It suits readability and may not suit formal writing. The style applies to that request. Say "keep it simple from now on" to keep it on until you ask for the usual style again |
 | "Do a deeper rewrite of this story" | A rewrite that may also reorder or trim scenes, using only material already in the draft |
 
 ## Installation
@@ -138,7 +142,7 @@ For Gemini, Copilot or another assistant, paste the contents of `SKILL.md` at th
 titus-humanizer/
 ├── skills/titus-humanizer/
 │   ├── SKILL.md                      the rules and workflow
-│   └── scripts/titus_tools.py        hidden-character cleanup and the AI-pattern score
+│   └── scripts/titus_tools.py        hidden-character cleanup and the AI-habit score
 ├── .claude-plugin/                   Claude Code plugin and marketplace files
 ├── chatgpt/gpt-instructions.md       short instructions for a Custom GPT
 ├── tests/                            checks for the script, with resume and prose examples

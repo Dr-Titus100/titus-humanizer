@@ -1,9 +1,13 @@
 # before: tests/fixtures/prose/nested_quotes.txt
 # after:  tests/fixtures/prose/nested_quotes_rewrite.txt
 
-AI-pattern score: 0.80 (high) before, 0.03 (low) after
-Patterns before: AI vocabulary x7, inflated significance x3, passive voice (heuristic) x2, em dash x1, reject-then-assert x1, chatbot residue x1
+AI-habit score: 0.80 (high) before, 0.04 (low) after
+Patterns before: AI vocabulary (check in context) x7, inflated significance x3, em dash x1, reject-then-assert x1, chatbot residue x1, passive voice (check in context) x1
 Patterns left after: none
+Hard-rule patterns left: none
+Rhythm check on the rewrite: no sentence over 25 words
+Words kept from the original: 32%
 Hidden characters removed: none
 Left as-is: 3 quotations
 Note: the text is short, so the script dampened the score and it is less reliable.
+titus-humanizer is a humanizer skill. It isn't an AI detector.

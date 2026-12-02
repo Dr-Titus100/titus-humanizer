@@ -1,9 +1,12 @@
 # fixture: tests/fixtures/prose/human_pasted_feedback.txt
 
-AI-pattern score: 0.09 (low)
+AI-habit score: 0.09 (low)
 Words: 89, sentences: 7
 Pattern density: 0.0 per 100 words, sentence-length variation: 0.51, word variety: 0.86
+Hard-rule patterns left: none
+Rhythm check: no sentence over 25 words
 Hidden characters found: 2 zero-width spaces, 1 unusual space, 1 look-alike letter
+titus-humanizer is a humanizer skill. It isn't an AI detector.
 
 Hits by line:
   none

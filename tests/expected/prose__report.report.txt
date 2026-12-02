@@ -1,8 +1,12 @@
 # before: tests/fixtures/prose/report.txt
 # after:  tests/fixtures/prose/report_rewrite.txt
 
-AI-pattern score: 0.80 (high) before, 0.11 (low) after
-Patterns before: AI vocabulary x6, passive voice (heuristic) x2, inflated significance x2, copula avoidance x2, reject-then-assert x1, vague authority x1
+AI-habit score: 0.80 (high) before, 0.11 (low) after
+Patterns before: AI vocabulary (check in context) x6, passive voice (check in context) x2, inflated significance x2, copula avoidance x2, reject-then-assert x1, vague authority x1
 Patterns left after: none
+Hard-rule patterns left: none
+Rhythm check on the rewrite: passed
+Words kept from the original: 17%
 Hidden characters removed: none
 Note: the text is short, so the script dampened the score and it is less reliable.
+titus-humanizer is a humanizer skill. It isn't an AI detector.

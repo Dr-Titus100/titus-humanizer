@@ -1,0 +1,12 @@
+# before: tests/fixtures/drafts/garden_post.txt
+# after:  tests/fixtures/drafts/garden_post_full.txt
+
+AI-habit score: 0.20 (low) before, 0.04 (low) after
+Patterns before: AI vocabulary (check in context) x2
+Patterns left after: none
+Hard-rule patterns left: none
+Rhythm check on the rewrite: passed
+Words kept from the original: 68%
+Hidden characters removed: none
+Note: the text is short, so the script dampened the score and it is less reliable.
+titus-humanizer is a humanizer skill. It isn't an AI detector.

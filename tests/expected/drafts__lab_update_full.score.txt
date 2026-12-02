@@ -1,0 +1,12 @@
+# fixture: tests/fixtures/drafts/lab_update_full.txt
+
+AI-habit score: 0.03 (low)
+Words: 103, sentences: 8
+Pattern density: 0.0 per 100 words, sentence-length variation: 0.77, word variety: 0.84
+Hard-rule patterns left: none
+Rhythm check: passed
+Hidden characters found: none
+titus-humanizer is a humanizer skill. It isn't an AI detector.
+
+Hits by line:
+  none

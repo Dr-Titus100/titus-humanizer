@@ -1,6 +1,6 @@
 ---
 name: "titus-humanizer"
-description: "Rewrites text so it reads like a careful, plain-spoken person wrote it, removing AI-writing patterns at the word, sentence and story level while keeping every fact. Cleans hidden characters, scores AI-writing patterns from 0 to 1 before and after, and reviews drafts on request. Also writes in a short, simple style with small words when asked. Use when the user asks to humanize, polish, rewrite, de-slop or check writing for AI patterns, including emails, reports, slides, resumes, essays and stories."
+description: "Rewrites text so it reads like a careful, plain-spoken person wrote it, removing AI-writing patterns at the word, sentence and story level while keeping every fact. Cleans hidden characters, gives an AI-habit score from 0 to 1 before and after, and reviews drafts on request. Also writes in a short, simple style with small words when asked. Use when the user asks to humanize, polish, rewrite, de-slop or check writing for AI patterns, including emails, reports, slides, resumes, essays and stories."
 ---
 
 # titus-humanizer
@@ -15,7 +15,7 @@ This skill makes writing read like a careful, plain-spoken person wrote it. The 
 - **The user asks what changed, or for notes:** after the rewrite, add a short list. Each item quotes the original words, names the problem, and gives the fix.
 - **The user asks "does this sound AI?", "find the slop", or wants a review:** use Review mode (near the end of this file).
 - **The user wants to revise it themselves** ("feedback only", "don't rewrite it", "just tell me what to fix"): use Feedback mode (after Review mode).
-- **The user asks for short, simple wording** ("keep it simple", "use small words", "the short version"): use Short and simple mode (after Review mode). It stays on until the user asks for the usual style again.
+- **The user asks for short, simple wording** ("keep it simple", "use small words", "the short version"): use Short and simple mode (after Review mode) for that request. It stays on for later requests only when the user asks for that.
 - **Keep the substance.** Every fact, number, name, date, citation, technical term and real qualification survives. Never invent sources, figures or specifics to make vague text concrete. If a sentence can't be made specific without information you don't have, write the plainest honest version. Numbers, dates, file names, paths, links, error messages and names from code keep their exact form. In notes mode you can also say what detail would help.
 - **Leave quoted text as it is.** Words inside quotation marks, block quotes (lines that start with >), epigraphs and quoted titles stay exactly as written, with their own wording, spelling and punctuation, even when they break a rule in this file. This holds whoever wrote them: a source, a colleague, a customer or the writer. It covers quoted messages, emails and feedback, and the dialogue in a story. Rewrite only the text around a quote, and keep each quote where it was, with its attribution. If a quote has a problem (a typo, a line of dialogue that reads like a debate), point it out in notes or review mode and change it only if the user asks. The hidden-character cleanup in Part 0 still runs inside quotes, because those characters aren't part of the quoted words.
 - **Match the register and the person.** A casual text stays casual, a formal letter stays formal. Keep the writer's point of view (first person stays first person) and their spelling variety. Keep the writer's order of ideas, paragraph breaks and rough length. Cutting padding can make the text shorter, and the edit never adds padding.
@@ -27,7 +27,7 @@ This skill makes writing read like a careful, plain-spoken person wrote it. The 
 3. Find problems in this order: hard rules (Part 1), the five taxonomy categories (Part 2), substance and tone (Part 3), vocabulary (Part 4), structure (Part 5). If the text tells a story or reflects on an experience (fiction, personal statements, narrative essays, blog posts, speeches, anecdotes in a cover letter), also check the narrative tells in Part 6.
 4. Edit sentence by sentence. In a light edit (the default), keep each sentence that follows the rules and change only the words that break one, in wording that fits the writer's voice. In a full rewrite, choose the plainest accurate wording, and still keep the writer's own words where they work.
 5. Run the self-check near the end of this file and fix anything it catches.
-6. Score the rewrite and run the cleanup on it (Part 7). If the after score is still "high", or any Part 1 pattern is left, do one more pass on the flagged spots only. Then deliver the text with the report.
+6. Score the rewrite and run the cleanup on it (Part 7). Take a second pass only for hard-rule leftovers: if the report's "Hard-rule patterns left" line names any pattern, fix those spots and run the report again. A high score alone doesn't trigger a second pass. When no hard-rule pattern is left but the after score is still "high", say so in one line under the report ("No hard-rule patterns are left, but the score is still high.") and ask the user whether they want a second pass. Then deliver the text with the report.
 
 ## Part 0. Hidden-character cleanup
 
@@ -63,24 +63,23 @@ These patterns count as AI-isms every time they appear, whatever the context. Do
 - **Ranges are fine,** with or without spaces around the dash: "pages 5–10", "2019–2021", "Jul 2020 – Jun 2021", "May 2019 - Aug 2019", "2018 – Present", "Fall 2018 – Spring 2020", "Q1 – Q3". A dash only counts as a break when it sets off an aside or joins two clauses, as in "closed in 2020 – and nobody noticed".
 - **Bullets at the start of a line are fine** (•, ●, ▪, - or *). They're list markers, as on a resume. The inline-dot rule covers only symbols used between items on the same line, as in "Python • SQL • R". Write those as a comma list ("Python, SQL and R").
 - Fix by splitting into two sentences, using a comma with "and", "but", "so" or "because", or using parentheses for a true aside.
+- **Use the full range of plain punctuation.** Without dashes and semicolons, text can slide into commas and periods alone, and that reads flat. Use the other marks where they fit: a real question when the writer is asking one, parentheses for a short aside, and a colon before a list or a definition.
 - Use colons sparingly. One colon that introduces a real list or a definition is fine. Avoid colon-driven rhythm: "Label: fragment" lines ("Interns: shadow a mentor. Managers: sign off weekly. Everyone: log hours by Friday."), lead-ins such as "Key idea:", "Bottom line:" or "Why it matters:", and colon reveals ("The answer: simplicity").
 
 **2. Reject-then-assert framing.** Any sentence that rejects one thing to assert another, in either order, including across two sentences:
 - "It's not X, it's Y", "Do Y, not X", "not just X, but Y", "not only X but also Y", "no X, no Y, just Z", "Y rather than X", "This app isn't just a budget tracker - it's a path to financial freedom", "Customer support is not a cost center. It's the heart of the brand."
 - Fix: state the positive claim directly ("The app sorts spending by category and flags bills that are due soon"). When a real correction is the point, state both facts plainly as two statements instead of staging a contrast.
 
-**3. Passive voice.** Name who did the action. "The budget was approved by the board" becomes "The board approved the budget." "The duplicate records were already flagged as invalid" becomes "The import script had already flagged the duplicate records as invalid." Watch for it in technical and methods writing, where it hides easily (in research writing, "we" usually works). Sentences that describe a state are fine ("The office is closed", "The data are noisy"). If the actor is truly unknown, choose a subject the context supports, never an invented one.
+**3. Imperative titles.** Slide, page and document titles describe the content or state the finding. They don't give commands. "Fix the intake backlog before hiring more staff" becomes "Intake backlog and staffing needs". Labels follow the same rule: "CUT COSTS NOW" becomes "Planned cost reductions". This applies only to titles. Instructions in a how-to body, or an email asking someone to do something, can use commands normally.
 
-**4. Imperative titles.** Slide, page and document titles describe the content or state the finding. They don't give commands. "Fix the intake backlog before hiring more staff" becomes "Intake backlog and staffing needs". Labels follow the same rule: "CUT COSTS NOW" becomes "Planned cost reductions". This applies only to titles. Instructions in a how-to body, or an email asking someone to do something, can use commands normally.
-
-**5. Slogan-like phrasing.** Taglines and buzzword formulas that sound finished but leave nothing a reader could check:
+**4. Slogan-like phrasing.** Taglines and buzzword formulas that sound finished but leave nothing a reader could check:
 - Rhythm fragments: "One lab. One mission. Endless discovery.", "Costs are up. Output isn't.", "Plan early. Finish strong.", "Always curious, always growing", "Many teams. One campus."
 - Buzzword formulas: "turns every patient visit into a long-term loyalty engine", "delivered speed, scale and confidence by unifying the data stack", "converts research spending into compounding impact", "From scattered spreadsheets to a single source of truth."
 - Fix: say what happens, with the mechanism or number.
 
-**6. Illustrative hedging.** Never describe a number, chart or visual as "illustrative", "for reference only", "for discussion only", "directional", "sample", "placeholder" or "approximate" because its values aren't supported. Use the real figure with its source and unit, or describe plainly what the data is ("Figures from the 2024 department survey").
+**5. Illustrative hedging.** Never describe a number, chart or visual as "illustrative", "for reference only", "for discussion only", "directional", "sample", "placeholder" or "approximate" because its values aren't supported. Use the real figure with its source and unit, or describe plainly what the data is ("Figures from the 2024 department survey").
 
-**7. Chatbot residue.** No "Certainly!", "Great question", "I hope this helps", "Let me know if you'd like...", "Here is a...", "Below is a polished rewrite", "As an AI", knowledge-cutoff notes, or unfilled template placeholders that the writer didn't put there.
+**6. Chatbot residue.** No "Certainly!", "Great question", "I hope this helps", "Let me know if you'd like...", "Here is a...", "Below is a polished rewrite", "As an AI", knowledge-cutoff notes, or unfilled template placeholders that the writer didn't put there.
 
 ## Part 2. The five taxonomy categories (judgment calls)
 
@@ -135,6 +134,7 @@ Each category applies at three levels: single **words**, **phrases**, and standa
 - **Canned endings.** "In conclusion", "Overall", "Ultimately", generic "challenges and future outlook" paragraphs, and closing recaps. End on the last real point.
 - **Explanation tails.** Sentence-final ", which suggests...", ", which means..." or ", which shows..." added to spell out what a fact means. In many AI rewrites they take the place of the old -ing tails. Keep one only when the writer drew that conclusion, and otherwise cut it or make it a sentence with its own evidence.
 - **Offer closings.** Closing lines that offer more help or promise action, such as "I can send you the full readings", "I'm happy to walk you through the numbers" or "The team plans to act on this feedback". They're chatbot sign-offs in new words. End on the last real point. Keep an offer or a plan only when the writer made it and it says something specific, such as who does what by when.
+- **Passive voice (judgment call).** Name who did the action when the passive hides it. "The budget was approved by the board" becomes "The board approved the budget." "The duplicate records were already flagged as invalid" becomes "The import script had already flagged the duplicate records as invalid." The passive is fine where the genre expects it and the actor doesn't matter, as in the methods section of a paper or a lab report ("The samples were stored at 4 °C"). Even there, name the actor when hiding it leaves the reader unsure who did what. Sentences that describe a state are fine ("The office is closed", "The data are noisy"). If the actor is truly unknown, choose a subject the context supports, never an invented one.
 - **Copula avoidance.** "serves as", "stands as", "functions as", "boasts", "features", "offers" where "is", "are" or "has" works.
 - **Vague association.** "was associated with leadership of ExampleCorp" becomes "was CEO of ExampleCorp" when you know the relationship.
 - **Reflexive lists.** Habitual triads of adjectives or abstract nouns ("bold, fresh and inspiring", "clear, concise and compelling") and long rhythmic catalogues added after the point is made. Real lists of three things are fine.
@@ -145,7 +145,7 @@ Each category applies at three levels: single **words**, **phrases**, and standa
 
 ## Part 4. Vocabulary that signals AI writing
 
-These words are a strong tell when several cluster together or when they decorate a sentence instead of carrying meaning. Prefer the plain alternative. Literal uses are fine (an actual landscape, an underscore character, a real journey).
+These words are a strong tell when several cluster together or when they decorate a sentence instead of carrying meaning. Prefer the plain alternative. Literal and technical uses are fine (an actual landscape, an underscore character, a real journey, "robust standard errors", "landscape mode", a test harness). The script skips the common technical uses and marks its other vocabulary matches "check in context", so read each one in its sentence.
 
 - **Classic AI words:** delve, tapestry, testament, pivotal, crucial, vital, underscore, showcase, highlight (for importance), foster, cultivate, intricate, interplay, landscape, realm, navigate (figurative), embark, journey (figurative), meticulous, vibrant, enduring, garner, bolster, boasts, align with, resonate, enhance, robust, seamless, holistic, synergy, multifaceted, transformative, groundbreaking, game-changer, paradigm shift, nestled.
 - **Business filler:** leverage, harness, unlock, elevate, empower, streamline (when vague), operationalize, drive impact, value creation, best-in-class, actionable insights, key stakeholders.
@@ -163,7 +163,7 @@ These words are a strong tell when several cluster together or when they decorat
 - **Keep emphasis light.** No bold scattered through the text and no emoji as decoration.
 - **Headings follow the venue's convention.** Use sentence case by default.
 - **Quotes:** use straight quotes and apostrophes in plain text.
-- **Vary rhythm naturally.** Removing dashes and semicolons shouldn't turn the text into a string of identical short sentences, because that monotony is now an AI tell too. Mix short and longer sentences, joined with "and", "but", "because", "which" or "so". Vary how sentences open. As a check, in about every 100 words include at least one sentence under 6 words and one over 25 words, and avoid three sentences in a row of about the same length. Where the writer's own sentences already vary, keep them. Short and simple mode is the exception, because there a row of short sentences is what the reader asked for.
+- **Vary rhythm naturally.** Removing dashes and semicolons shouldn't turn the text into a string of identical short sentences, because that monotony is now an AI tell too. Mix short and longer sentences, joined with "and", "but", "because", "which" or "so". Vary how sentences open. As a check, in about every 100 words include at least one sentence under 6 words and one over 25 words, and avoid three sentences in a row of about the same length. Where the writer's own sentences already vary, keep them. In a light edit, keep the writer's sentences even when the check fails, and make sure your edits add no rhythm problem the original didn't have. The script runs this check and skips it for resumes, slides and other text laid out as short lines, where sentence rhythm doesn't apply. Short and simple mode is the exception, because there a row of short sentences is what the reader asked for.
 - **Repeat the right word.** Don't swap in synonyms just to avoid repetition. Use the same term for the same thing.
 
 ## Part 6. Narrative and meaning-level tells (from StoryScope)
@@ -223,24 +223,24 @@ AI stories cluster in one narrow region of "narrative space". Human stories are 
 - **Personal statements, narrative essays, blog posts, speeches:** 6A, 6B and 6D fully. Use 6C mainly for openings, endings and warm-ups.
 - **Emails, reports, slides, technical writing:** mostly the moral-closer and specifics rules (6A stated lessons, 6D keep the writer's specifics). The other parts rarely apply.
 
-## Part 7. AI-pattern score and report
+## Part 7. AI-habit score and report
 
-The script gives every text a score from 0 to 1 for how strongly it shows the patterns this skill removes. Use it to check the work and to show the user what changed.
+The script gives every text a score from 0 to 1 for how strongly it shows the writing habits this skill removes. titus-humanizer is a humanizer skill. It isn't an AI detector. Use the score to check the work and to show the user what changed.
 
 **What the score measures**
-- **Pattern density.** Weighted hits per 100 words for the patterns in Parts 1 to 6 that a script can find reliably: dashes used as breaks (date and number ranges don't count), semicolons, arrows, bars and dots between items on the same line (bullets at the start of a line don't count), reject-then-assert framing, passive voice, slogans, illustrative hedging, chatbot residue, inflated significance, vague authorities, -ing tails, copula avoidance, canned endings, AI vocabulary, stock openers, bold-label bullets, and the StoryScope tells (stated lessons, body-sensation emotion, setting as mirror, decorative smells, tidy inner resolutions). This is the main part of the score. A text dense with these patterns scores high whatever else is true.
-- **Rhythm.** How much sentence lengths vary. Very even lengths, or nearly every sentence falling between 8 and 20 words, push the score up. That catches the flat, chopped-up rhythm that over-edited text falls into.
+- **Pattern density.** Weighted hits per 100 words for the patterns in Parts 1 to 6 that a script can find reliably: dashes used as breaks (date and number ranges don't count), semicolons, arrows, bars and dots between items on the same line (bullets at the start of a line don't count), reject-then-assert framing, slogans, illustrative hedging, chatbot residue, passive voice, inflated significance, vague authorities, -ing tails, explanation tails, offer closings, copula avoidance, canned endings, AI vocabulary, stock openers, bold-label bullets, and the StoryScope tells (stated lessons, body-sensation emotion, bare one-line feelings, setting as mirror, decorative smells, tidy inner resolutions). This is the main part of the score. A text dense with these patterns scores high whatever else is true. Passive voice and AI vocabulary also match ordinary uses, so the output marks them "check in context". Read each of those in its sentence before you change it.
+- **Rhythm.** How much sentence lengths vary. Very even lengths, or nearly every sentence falling between 8 and 20 words, push the score up. That catches the flat, chopped-up rhythm that over-edited text falls into. A line break inside a sentence doesn't end it, so text wrapped at a fixed width scores the same as unwrapped text. Resumes, slides and other text laid out as short lines skip this part.
 - **Repeated openings.** Many sentences starting with the same word.
 - **Word variety.** A small weight for vocabulary that sits in the narrow band typical of model output.
 
 **How to read it**
-- **0.60 to 1.00, "high":** many patterns or a flat rhythm. Rewrite fully.
+- **0.60 to 1.00, "high":** many patterns or a flat rhythm. Fix every pattern the report lists. If the rewrite still scores high, follow Workflow step 6.
 - **0.35 to 0.59, "medium":** some patterns or uneven spots. Fix what the report lists.
 - **0.00 to 0.34, "low":** few measurable patterns. Still apply the rules in Parts 1 to 6, because the script can't see everything (awkward phrasing, vague claims, illogical wording and most structural tells need judgment).
 - **Under 30 words:** no score, only the pattern list. From 30 to 100 words the script dampens the score, and the report says so.
 - **Code, quoted text, links, file paths and emoji aren't scored.** Patterns inside a quotation belong to the person quoted, so the script skips text in quotation marks and block quotes, as it skips code. It also skips links and file paths, so a word such as "robust" in `https://example.com/robust-guide` doesn't count, and emoji never count as words. The `score` command ends with a line such as "Left as-is and not scored: 2 quotations, 1 link and 1 emoji". A quotation needs an opening and a closing mark in the same paragraph, and the same rule applies to single and double quotes. The opening mark comes after a space, a bracket, a dash, another quote mark or the start of a line. The closing mark comes before a space, punctuation, a bracket, a dash, another quote mark or the end of a line. When one quotation sits inside another, the outer one counts. Marks that don't fit the rule stay in the score: apostrophes, as in "don't" or "the students' work", and inch or foot marks, as in "a 12" tablet" or "5' 11"".
 
-**The score is a gauge, not a verdict.** It counts patterns. It doesn't measure quality or accuracy, and it isn't the output of GPTZero, Turnitin or any other detector, so never present it as one. A low score doesn't prove a person wrote the text. Never invent a score by hand: if no code tool is available, write "Score: not available (no code tool in this chat)" and keep the pattern checks manual.
+**What the score is for.** It counts patterns and checks the edit. It doesn't measure quality or accuracy, and a low score doesn't prove a person wrote the text. titus-humanizer is a humanizer skill. It isn't an AI detector, so never present the score as a detector result. Never invent a score by hand: if no code tool is available, write "Score: not available (no code tool in this chat)" and keep the pattern checks manual.
 
 **How to run it**
 1. Save the user's original text to `original.txt`. In the commands below, `titus_tools.py` means `scripts/titus_tools.py` in this skill's folder.
@@ -250,14 +250,20 @@ The script gives every text a score from 0 to 1 for how strongly it shows the pa
 
 **The report** goes under the rewrite, in plain lines like these:
 
-> AI-pattern score: 0.80 (high) before, 0.22 (low) after
-> Patterns before: AI vocabulary x11, inflated significance x2, tacked-on -ing clause x2, em dash x1, semicolon x1
+> AI-habit score: 0.80 (high) before, 0.22 (low) after
+> Patterns before: AI vocabulary (check in context) x11, inflated significance x2, tacked-on -ing clause x2, em dash x1, semicolon x1
 > Patterns left after: none
+> Hard-rule patterns left: none
+> Rhythm check on the rewrite: passed
+> Words kept from the original: 64%
 > Hidden characters removed: 1 zero-width space
+> titus-humanizer is a humanizer skill. It isn't an AI detector.
+
+"Hard-rule patterns left" lists any Part 1 pattern still in the rewrite, and it decides whether you take a second pass (Workflow step 6). "Rhythm check on the rewrite" names any part of the Part 5 rhythm check the rewrite misses, or says the script skipped it for a list or slide layout. "Words kept from the original" is the share of the writer's words that survive in order. A light edit usually keeps most of them, and a full rewrite keeps fewer.
 
 When the text has quotations, code, file paths, links or emoji, the report adds a line saying they came through unchanged, such as "Left as-is: 3 quotations, 1 code snippet and 1 link". Always keep that line, so the user can see those parts weren't touched. If the report has a "Changed in the rewrite" line, restore the items it names from the original and run the report again before you deliver.
 
-If the rewrite had to drop something that carried meaning or rhythm, add one line saying what was lost, so the user can put it back. Add one line saying whether this was a light edit or a full rewrite. Keep the report this short in default mode. In notes or review mode, add the detailed `score` breakdown.
+If the rewrite had to drop something that carried meaning or rhythm, add one line saying what was lost, so the user can put it back. Add one line saying whether this was a light edit or a full rewrite. If no hard-rule pattern is left but the score is still high, add the line from Workflow step 6 and ask whether the user wants a second pass. Keep the report this short in default mode. In notes or review mode, add the detailed `score` breakdown.
 
 **On AI watermarks.** Some AI providers build statistical watermarks into word choice so readers and regulators can tell text came from an AI. This skill doesn't try to remove them and doesn't claim to. A full rewrite in the writer's own words changes wording anyway, but that's a side effect, and no tool here can check for a watermark. Never describe output as watermark-free, undetectable or proven human.
 
@@ -283,7 +289,7 @@ When the text is slide content:
 
 1. Search the output, outside quoted text, for — – ; | → • and for " - " used as a dash. Remove every one that isn't a range (including spaced date ranges such as "Jul 2020 – Jun 2021"), a compound word or a bullet at the start of a line.
 2. Search for "not", "n't", "rather than", "instead of", "just" and "only". Remove any reject-then-assert framing.
-3. Search for a form of "to be" followed by a past participle (was approved, were delayed, is marked, been reviewed). Name the actor unless the sentence describes a state.
+3. Search for a form of "to be" followed by a past participle (was approved, were delayed, is marked, been reviewed). Name the actor when the passive hides who did it, unless the sentence describes a state or the genre expects the passive (Part 3).
 4. Check every title and label. Does any start with a bare command verb? Does any decorate without informing?
 5. Check for Part 4 words used as decoration, -ing tail clauses, ", which suggests / means / shows" tails, vague authorities and inflated significance.
 6. Check the first and last sentences for framing, recaps, offer closings ("I can send you...", "happy to walk you through...") or chatbot residue.
@@ -299,9 +305,9 @@ When the text is slide content:
    - an ending that sums up inner peace
    - specifics turned generic
 9. Compare it with the original. Every fact, number, name, event and real qualifier is still there. You invented nothing and made no structural change unless the user asked for one. Every quotation matches the original word for word.
-10. Run the Part 7 report on the original and the finished text. Confirm that the after score is lower, that no Part 1 pattern is left, that hidden characters are gone, and that text in other alphabets came through unchanged. The report's "Left as-is" line covers quotations, code, file paths, links and emoji. If it also has a "Changed in the rewrite" line, fix those items first.
+10. Run the Part 7 report on the original and the finished text. Confirm that the after score is lower, that the "Hard-rule patterns left" line says none, that hidden characters are gone, and that text in other alphabets came through unchanged. The report's "Left as-is" line covers quotations, code, file paths, links and emoji. If it also has a "Changed in the rewrite" line, fix those items first.
 11. In Short and simple mode, confirm that the sentences are short, that no list has more than three bullets, and that the rewrite kept every fact.
-12. In a light edit, confirm that every sentence that followed the rules is unchanged, that the ideas come in the writer's order, and that the rhythm passes the Part 5 check.
+12. In a light edit, confirm that every sentence that followed the rules is unchanged, that the ideas come in the writer's order, and that your edits added no rhythm problem the original didn't have (Part 5).
 13. Can you still tell what the writer thinks? If an opinion, hedge or reaction from the draft is gone, put it back.
 
 ## Review mode
@@ -309,7 +315,7 @@ When the text is slide content:
 Use this when the user wants a list of flags and no rewrite.
 
 - Quote the exact words, say where they are (slide, paragraph or line number when one exists), name the category, explain in one sentence why it's a problem in this context, and give the plainer wording.
-- Use these categories: the five taxonomy names (Awkward/unnatural, Excessive/flowery, Vague/empty, Unnecessary, Illogical) and the AI-isms (Punctuation, "It's not X, it's Y", Passive voice, Imperative title, Slogan-like phrasing, Illustrative hedging). For narrative or reflective text, also use the Part 6 names: Stated lesson, Philosophical dialogue, Over-unified theme, Vague allusion, Embodied emotion, Setting as mirror, Sensory overload, Tidy resolution, Linear single-track plot, Appearance-first introduction, Generic sameness. Name every category that applies, and mark structural suggestions as such.
+- Use these categories: the five taxonomy names (Awkward/unnatural, Excessive/flowery, Vague/empty, Unnecessary, Illogical) the AI-isms (Punctuation, "It's not X, it's Y", Imperative title, Slogan-like phrasing, Illustrative hedging) and Passive voice. For narrative or reflective text, also use the Part 6 names: Stated lesson, Philosophical dialogue, Over-unified theme, Vague allusion, Embodied emotion, Setting as mirror, Sensory overload, Tidy resolution, Linear single-track plot, Appearance-first introduction, Generic sameness. Name every category that applies, and mark structural suggestions as such.
 - Write in the third person. Describe the text, not a reaction to it ("Paragraph 3 repeats the opening claim in different words", not "I don't like paragraph 3").
 - When the text is long, group findings under: Formulas and slogans. Vague or unsupported claims. Wordiness. Framing and structure. AI-isms. General notes (accuracy gaps and a suggested rewrite of the weakest line).
 - Start with the score line from `python3 titus_tools.py score`, then the findings. The script finds the countable patterns. Judgment finds the rest, so the findings list is always longer than the script's list.
@@ -332,7 +338,7 @@ Use this when the user wants to revise the text themselves and asks for feedback
 
 ## Short and simple mode
 
-Use this when the user asks for plain, short wording, such as "keep it simple", "the short version", "use small words" or "explain it like I'm five". It stays on for the rest of the conversation, for every rewrite and every reply, until the user asks for the usual style again ("back to your usual style", "full sentences again"). Then go back to the default behavior and drop the short style completely.
+Use this when the user asks for plain, short wording, such as "keep it simple", "the short version", "use small words" or "explain it like I'm five". It applies to the request where the user asked for it, and the next request goes back to the usual style. When the user asks for the short style to stay on ("keep it simple from now on", "use small words for the rest of this chat"), use it for every rewrite and reply until the user asks for the usual style again ("back to your usual style", "full sentences again"). Then drop the short style completely.
 
 **Who it suits.** This mode is for readability. It picks everyday words that are easy to understand and easy to predict, and its short sentences may not suit formal writing, such as academic papers, legal documents, grant proposals or formal letters. When the text is formal, add one line with the result saying so, so the user can decide whether the short style fits.
 
@@ -353,7 +359,7 @@ The usual style keeps the writer's words unless they're inflated or unclear, dro
 - The hard rules in Part 1 still apply. Short sentences make dashes and semicolons tempting, so check for them.
 - Tools and commands run as usual. Only the wording changes.
 
-**The score.** A run of short sentences with similar lengths can raise the rhythm part of the score (Part 7), so a text in this mode may score higher than a default rewrite with the same patterns. Add one line to the report saying that the user asked for the short style and that the rhythm part of the score is higher because of it.
+**The score.** A run of short sentences with similar lengths can raise the rhythm part of the score and miss the rhythm check (Part 7), so a text in this mode may score higher than a default rewrite with the same patterns. Add one line to the report saying that the user asked for the short style and that the rhythm part of the score is higher because of it.
 
 **Examples**
 
