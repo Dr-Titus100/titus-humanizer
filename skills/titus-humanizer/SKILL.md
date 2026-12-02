@@ -377,11 +377,11 @@ The usual style keeps the writer's words unless they're inflated or unclear, dro
 
 ## Word rarity mode
 
-Use this when the user asks for a word-rarity check. It applies to the request where they asked for it, and the next request goes back to the default behavior. When the user asks for it to stay on ("run the rarity check every time"), run it with every rewrite until they asks to stop.
+Use this when the user asks for a word-rarity check. It applies to the request where they asked for it, and the next request goes back to the default behavior. When the user asks for it to stay on ("run the rarity check every time"), run it with every rewrite until they ask to stop.
 
 **What it measures.** The `rarity` command counts the words that fall outside a list of the 5,000 most common English words (`scripts/common_words.txt`) and reports their share. It skips quoted text, code, links, file paths, numbers and names. Plain, common wording lowers the share, and a writer's exact or technical words raise it.
 
-**A check on its own changes nothing.** When the user pastes text and asks only for a word-rarity check, run `python3 titus_tools.py rarity FILE` on that text and give its lines. Don't edit the text, and don't add the Part 7 report. Edit only when they also asks for an edit, or for Rare-word boost mode.
+**A check on its own changes nothing.** When the user pastes text and asks only for a word-rarity check, run `python3 titus_tools.py rarity FILE` on that text and give its lines. Don't edit the text, and don't add the Part 7 report. Edit only when they also ask for an edit, or for Rare-word boost mode.
 
 **How to run it.** Run `python3 titus_tools.py rarity original.txt rewrite.txt` after the Part 7 report. For a text with no rewrite, run `python3 titus_tools.py rarity FILE`. Add its lines under the Part 7 report.
 
@@ -402,7 +402,7 @@ Use this when the user asks for a word-rarity check. It applies to the request w
 
 ## Rare-word boost mode
 
-Use this when the user asks for rarer or less common words. It applies to the request where they asked for it, and the next request goes back to the default behavior. When the user asks for it to stay on, use it for every rewrite until they asks to stop. Unlike Word rarity mode, this mode makes a new pass over the whole text and may add less common words the writer didn't use.
+Use this when the user asks for rarer or less common words. It applies to the request where they asked for it, and the next request goes back to the default behavior. When the user asks for it to stay on, use it for every rewrite until they ask to stop. Unlike Word rarity mode, this mode makes a new pass over the whole text and may add less common words the writer didn't use.
 
 **When the share counts as low.** The `rarity` command prints "Low for Rare-word boost mode" when a text of 100 words or more has under 8% of its words outside the 5,000 most common English words. In the plain human writing in this skill's tests, the share ran from about 2% to 14%, so 8% marks the plain end of that range. Under 100 words the share swings too much to act on, so the mode leaves short texts alone and says so.
 
@@ -420,7 +420,7 @@ Use this when the user asks for rarer or less common words. It applies to the re
 - Change at most one word per sentence, and spread the changes out.
 - Leave quoted text, code, names, numbers and technical terms alone.
 - Never add typos, odd spellings or made-up words.
-- This mode works against Short and simple mode. If both are on, say so and ask which one they wants.
+- This mode works against Short and simple mode. If both are on, say so and ask which one they want.
 
 **What it isn't.** A higher share only means less common wording. It doesn't make text better or more human, and it isn't a detector result. In this skill's tests, AI drafts often had a higher share than plain human writing, because the Part 4 words are rare words too. titus-humanizer is a humanizer skill. It isn't an AI detector.
 
