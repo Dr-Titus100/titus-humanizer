@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- The skill edits lightly by default. It keeps each sentence that follows the rules, along with the writer's word choices, order and paragraphs, and changes only the wording that breaks a rule. A full rewrite happens when the user asks for one or says a model wrote the draft. The report says which kind of edit it made.
+- After the report, the skill asks two or three questions about details only the writer knows and folds the answers into the next pass.
+- A new Feedback mode quotes each problem and asks a question the writer can answer, with no replacement wording, for writers who want to revise the text themselves.
+- The usual style keeps the writer's words unless they're inflated, unclear or on the Part 4 list. The swap list of everyday words (buy for purchase, get for obtain) moved back to Short and simple mode only.
+- The skill keeps the writer's real hedges, opinions and reactions, such as "I think" or "probably", and cuts only stacked hedges and empty filler.
+- The skill keeps the writer's order of ideas, paragraphs and rough length. It moves the main point to the front only in emails and answers to questions, and no longer says the result is usually shorter.
+- Part 3 flags two tics that AI rewrites use in place of old ones: ", which suggests / means / shows" tails and offer closings such as "I'm happy to walk you through the numbers". Part 6 no longer fixes a stack of body sensations with a bare "She was afraid." line.
+- The rhythm rule has a target: in about every 100 words, at least one sentence under 6 words and one over 25, and no three sentences in a row of about the same length.
+- Short and simple mode says it suits readability, that its everyday words are easy to understand and predict, and that its short sentences may not suit formal writing.
+- The worked examples, the README examples and the ChatGPT instructions follow these changes.
+
 ## v1.3.0 (2026-11-29)
 
 - A new Short and simple mode writes with small words, short sentences, no filler and lists of three bullets at most, when the user asks for it. It stays on until the user asks for the usual style again. Facts, quoted text, numbers, paths and code stay exact, and the hard rules still apply. The README, the ChatGPT instructions and the skill description mention it.

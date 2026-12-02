@@ -1,6 +1,6 @@
 # titus-humanizer
 
-titus-humanizer is an editing skill for Claude and ChatGPT. It rewrites text so it reads like a careful, plain-spoken person wrote it, and it keeps every fact, number and name from the original. Before rewriting, it strips hidden characters such as zero-width spaces. After rewriting, it scores the original and the new version from 0 to 1 for AI-writing patterns, so you can see what changed. It can also review a draft and list each pattern it finds, with a plainer version of each line.
+titus-humanizer is an editing skill for Claude and ChatGPT. It edits text so it reads like a careful, plain-spoken person wrote it, and it keeps every fact, number and name from the original. By default it edits lightly. It keeps each sentence that already works, along with your word choices, hedges and opinions, and changes only the wording that breaks a rule. Before editing, it strips hidden characters such as zero-width spaces. After editing, it scores the original and the new version from 0 to 1 for AI-writing patterns, so you can see what changed. It can also review a draft and list each pattern it finds, with a plainer version of each line.
 
 It works on emails, reports, slide decks, resumes, papers, cover letters, personal statements, blog posts and fiction.
 
@@ -12,18 +12,18 @@ You can also try it without installing anything at [titusnyarkonde.com](https://
 > In today's fast-paced academic landscape, our new lab notebook template isn't just a form — it's a gateway to more reproducible science, fostering transparency and driving meaningful impact.
 
 **After:**
-> The new lab notebook template gives every experiment the same structure, which makes results easier to reproduce.
+> The new lab notebook template gives every experiment the same structure, so results are easier to reproduce.
 
 **Before (email):**
 > I hope this message finds you well! I wanted to reach out to touch base regarding the proposal, which was reviewed by our team last week. It's not just a budget request — it's a roadmap for sustainable growth. Please let me know if you have any questions!
 
 **After:**
-> Our team reviewed the proposal last week. It sets out the budget we're requesting and what it would cover. I'm happy to walk you through the numbers.
+> Our team reviewed the proposal last week. It sets out the budget we're requesting and what it would cover.
 
 The report under that rewrite, as the script printed it:
 
 ```
-AI-pattern score: 0.56 (medium) before, not scored (27 words, needs at least 30) after
+AI-pattern score: 0.56 (medium) before, not scored (19 words, needs at least 30) after
 Patterns before: em dash x1, reject-then-assert x1, passive voice (heuristic) x1, chatbot residue x1
 Patterns left after: none
 Hidden characters removed: none
@@ -34,9 +34,9 @@ Note: the text is short, so the script dampened the score and it is less reliabl
 > Elena stood at the window as the rain fell, mirroring the storm inside her. Her chest tightened, ice crawled down her spine, and the scent of wet earth and old memories filled her lungs. She realized, at last, that letting go was not the same as forgetting. It was a way of carrying him with her.
 
 **After:**
-> Elena stood at the window and watched the rain. She was afraid. She decided she could let him go without forgetting him.
+> Elena stood at the window and watched the rain, afraid. She decided she could let him go without forgetting him.
 
-None of the rewrites add facts. When a draft is vague and the details aren't available, the skill writes the plainest honest sentence and, in notes mode, says which detail would help.
+None of the rewrites add facts. When a draft is vague and the details aren't available, the skill writes the plainest honest sentence. After the report, it asks two or three questions about details only you know, such as "How many students used the room last term?", and folds your answers into the next pass.
 
 ## How it works
 
@@ -67,11 +67,13 @@ Once it's installed, ask in plain words. The skill loads when the request fits.
 
 | You ask | You get |
 | --- | --- |
-| "Humanize this:" followed by your text | The rewritten text and a short report: the scores before and after, the patterns left and the hidden characters removed |
+| "Humanize this:" followed by your text | A light edit that keeps your sentences where they already work, a short report (the scores before and after, the patterns left and the hidden characters removed) and two or three questions about details that would make the text more specific |
+| "Rewrite this fully" | A full rewrite in plain wording, with every fact kept. Use it for a draft a model wrote |
 | "Rewrite this and tell me what you changed" | The rewrite, then a short list of what changed and why |
 | "Does this sound like AI?" or "Review this" | The score, then a list of problems, each quoted with its location, category and a plainer version |
+| "Give me feedback only" | Each problem quoted with its location, plus a question that helps you fix it yourself. No replacement wording |
 | "Here's my revised draft" after a review | Old and new scores, plus which problems the revision fixed, which remain and which are new |
-| "Keep it short and simple" or "Use small words" | Short sentences and everyday words, with every fact kept. The style stays on until you ask for the usual style again |
+| "Keep it short and simple" or "Use small words" | Short sentences and everyday words, with every fact kept. It suits readability and may not suit formal writing. The style stays on until you ask for the usual style again |
 | "Do a deeper rewrite of this story" | A rewrite that may also reorder or trim scenes, using only material already in the draft |
 
 ## Installation

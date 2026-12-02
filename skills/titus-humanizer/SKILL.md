@@ -9,20 +9,23 @@ This skill makes writing read like a careful, plain-spoken person wrote it. The 
 
 ## Default behavior
 
-- **Text pasted with no other instruction:** return the rewritten text, then the short report from Part 7 (the before and after scores, the patterns left, and the hidden characters removed). Nothing else: no preamble ("Here's a polished version"), no closing offer ("Let me know if..."), no list of changes.
+- **Text pasted with no other instruction:** return the edited text, then the short report from Part 7 (the before and after scores, the patterns left, and the hidden characters removed), then the questions described below. Nothing else: no preamble ("Here's a polished version"), no closing offer ("Let me know if..."), no list of changes.
+- **Edit lightly by default.** Keep each sentence as written when it follows the rules in this file, and change only the words that break one. Keep the writer's word choice, sentence order and phrasing wherever they work. Do a full rewrite only when the user asks for one ("rewrite this fully", "start over") or the user says a model wrote the draft. The report says which kind of edit you made.
+- **Ask for specifics.** This skill never invents details, so a vague draft stays vague unless the writer supplies them. After the report, ask two or three short questions whose answers would make the vaguest parts specific, such as "How many students used the room last term?" or "What went wrong with the first version?" Ask only for details the text needs and the writer is likely to know. When the user answers, fold the answers into the next pass. Skip the questions when the text is already specific.
 - **The user asks what changed, or for notes:** after the rewrite, add a short list. Each item quotes the original words, names the problem, and gives the fix.
 - **The user asks "does this sound AI?", "find the slop", or wants a review:** use Review mode (near the end of this file).
+- **The user wants to revise it themselves** ("feedback only", "don't rewrite it", "just tell me what to fix"): use Feedback mode (after Review mode).
 - **The user asks for short, simple wording** ("keep it simple", "use small words", "the short version"): use Short and simple mode (after Review mode). It stays on until the user asks for the usual style again.
 - **Keep the substance.** Every fact, number, name, date, citation, technical term and real qualification survives. Never invent sources, figures or specifics to make vague text concrete. If a sentence can't be made specific without information you don't have, write the plainest honest version. Numbers, dates, file names, paths, links, error messages and names from code keep their exact form. In notes mode you can also say what detail would help.
 - **Leave quoted text as it is.** Words inside quotation marks, block quotes (lines that start with >), epigraphs and quoted titles stay exactly as written, with their own wording, spelling and punctuation, even when they break a rule in this file. This holds whoever wrote them: a source, a colleague, a customer or the writer. It covers quoted messages, emails and feedback, and the dialogue in a story. Rewrite only the text around a quote, and keep each quote where it was, with its attribution. If a quote has a problem (a typo, a line of dialogue that reads like a debate), point it out in notes or review mode and change it only if the user asks. The hidden-character cleanup in Part 0 still runs inside quotes, because those characters aren't part of the quoted words.
-- **Match the register and the person.** A casual text stays casual, a formal letter stays formal. Keep the writer's point of view (first person stays first person) and their spelling variety. The result is usually shorter than the original, never padded.
+- **Match the register and the person.** A casual text stays casual, a formal letter stays formal. Keep the writer's point of view (first person stays first person) and their spelling variety. Keep the writer's order of ideas, paragraph breaks and rough length. Cutting padding can make the text shorter, and the edit never adds padding.
 
 ## Workflow
 
 1. Clean hidden characters from the user's text first (Part 0) and score the original (Part 7), so the rewrite starts from clean text and you know which patterns to look for.
 2. Read the whole text. Work out the audience, purpose, format (email, slide, paper, post) and register.
 3. Find problems in this order: hard rules (Part 1), the five taxonomy categories (Part 2), substance and tone (Part 3), vocabulary (Part 4), structure (Part 5). If the text tells a story or reflects on an experience (fiction, personal statements, narrative essays, blog posts, speeches, anecdotes in a cover letter), also check the narrative tells in Part 6.
-4. Rewrite sentence by sentence, choosing the plainest accurate wording.
+4. Edit sentence by sentence. In a light edit (the default), keep each sentence that follows the rules and change only the words that break one, in wording that fits the writer's voice. In a full rewrite, choose the plainest accurate wording, and still keep the writer's own words where they work.
 5. Run the self-check near the end of this file and fix anything it catches.
 6. Score the rewrite and run the cleanup on it (Part 7). If the after score is still "high", or any Part 1 pattern is left, do one more pass on the flagged spots only. Then deliver the text with the report.
 
@@ -130,10 +133,12 @@ Each category applies at three levels: single **words**, **phrases**, and standa
 - **Synthetic balance.** "While online classes offer convenience, they also come with unique challenges." Keep a contrast only when there's a real, named tradeoff.
 - **Canned empathy.** "I truly understand how stressful and overwhelming this must be for you." If acknowledgment is needed, make it short and specific.
 - **Canned endings.** "In conclusion", "Overall", "Ultimately", generic "challenges and future outlook" paragraphs, and closing recaps. End on the last real point.
+- **Explanation tails.** Sentence-final ", which suggests...", ", which means..." or ", which shows..." added to spell out what a fact means. In many AI rewrites they take the place of the old -ing tails. Keep one only when the writer drew that conclusion, and otherwise cut it or make it a sentence with its own evidence.
+- **Offer closings.** Closing lines that offer more help or promise action, such as "I can send you the full readings", "I'm happy to walk you through the numbers" or "The team plans to act on this feedback". They're chatbot sign-offs in new words. End on the last real point. Keep an offer or a plan only when the writer made it and it says something specific, such as who does what by when.
 - **Copula avoidance.** "serves as", "stands as", "functions as", "boasts", "features", "offers" where "is", "are" or "has" works.
 - **Vague association.** "was associated with leadership of ExampleCorp" becomes "was CEO of ExampleCorp" when you know the relationship.
 - **Reflexive lists.** Habitual triads of adjectives or abstract nouns ("bold, fresh and inspiring", "clear, concise and compelling") and long rhythmic catalogues added after the point is made. Real lists of three things are fine.
-- **Over-hedging.** Keep only uncertainty that matches a real unknown. "It might perhaps be worth exploring whether we could potentially move the deadline" becomes "We could move the deadline."
+- **Over-hedging.** Keep only uncertainty that matches a real unknown. Cut stacked hedges and hedges on facts the writer states as known. Keep the writer's real hedges, opinions and reactions ("I think", "probably", "which surprised us"), because they show what the writer thinks. "It might perhaps be worth exploring whether we could potentially move the deadline" becomes "We could move the deadline."
 - **Bureaucratic wording.** "All relevant parties should be notified of the procedural ramifications of this change" becomes "Tell the people affected what will change for them." "At the present moment, it would be prudent to initiate a review of the policy" becomes "We should review the policy now."
 - **Compressed or indirect meaning.** "Capacity remains bounded by a dual seat-and-ratio constraint" becomes "The number of seats and the required staff-to-student ratio limit capacity."
 - **Oversimplification.** Never cut a qualifier that carries meaning. "When to stop funding the pilot program" must not shrink to "When to stop".
@@ -147,18 +152,18 @@ These words are a strong tell when several cluster together or when they decorat
 - **Newer-model tics:** quietly, steady, dependable, echoed, clearer, practical, prioritize, "this matters because", universally.
 - **Stock openers and connectors:** "In today's fast-paced world", "When it comes to", "At the end of the day", "First and foremost", "It's important to note", and Additionally, Moreover, Furthermore or Notably repeated at the start of sentences.
 - **Inflated swaps:** utilize (use), facilitate (help), commence (start), in order to (to), at this point in time (now), each and every (each), end result (result), whether or not (whether, when "or not" adds nothing).
-- **Everyday words.** Pick the shortest common word that keeps the meaning, and keep a longer word only when no short one fits. Some common swaps: buy for purchase, help for assist, show for demonstrate, enough for sufficient, many for numerous, get for obtain, need for require, about for regarding, so for consequently and try for attempt. Technical, legal and domain terms stay as they are.
-- **Filler.** Drop words that add nothing, such as "really", "actually", "kind of" and "very".
+- **Keep the writer's words.** Keep each word the writer chose unless it's inflated (the swaps above), unclear or on this list. Exact, less common words, idioms and regional phrases stay, because they're part of the writer's voice. Technical, legal and domain terms stay as they are. Only Short and simple mode swaps long words for short ones throughout.
+- **Filler.** Drop words that add nothing, such as a "really" or "very" stacked on a word that's already strong, or an "actually" that corrects nothing. Keep them when they carry the writer's tone or a real view.
 
 ## Part 5. Structure and formatting
 
-- **Start with the point.** No scene-setting, no restating the request, no meta-announcements. When the text answers a question, the answer comes first, with no praise for the question and no lead-in.
+- **Keep the writer's structure.** Keep the order of ideas and the paragraph breaks the writer chose. Move the main point to the front only in emails and in answers to a question, where readers expect it first. In an answer, give the answer with no praise for the question and no lead-in. Cut scene-setting, restated requests and meta-announcements wherever they appear.
 - **Use the lightest structure that works.** Don't spread a two-sentence answer across headings and bullets.
 - **Avoid mechanical bullets.** No "**Label:** explanation" bullets unless the user asked for them or the content really is reference material.
 - **Keep emphasis light.** No bold scattered through the text and no emoji as decoration.
 - **Headings follow the venue's convention.** Use sentence case by default.
 - **Quotes:** use straight quotes and apostrophes in plain text.
-- **Vary rhythm naturally.** Removing dashes and semicolons shouldn't turn the text into a string of identical short sentences, because that monotony is now an AI tell too. Mix short and longer sentences, joined with "and", "but", "because", "which" or "so". Vary how sentences open. Short and simple mode is the exception, because there a row of short sentences is what the reader asked for.
+- **Vary rhythm naturally.** Removing dashes and semicolons shouldn't turn the text into a string of identical short sentences, because that monotony is now an AI tell too. Mix short and longer sentences, joined with "and", "but", "because", "which" or "so". Vary how sentences open. As a check, in about every 100 words include at least one sentence under 6 words and one over 25 words, and avoid three sentences in a row of about the same length. Where the writer's own sentences already vary, keep them. Short and simple mode is the exception, because there a row of short sentences is what the reader asked for.
 - **Repeat the right word.** Don't swap in synonyms just to avoid repetition. Use the same term for the same thing.
 
 ## Part 6. Narrative and meaning-level tells (from StoryScope)
@@ -179,7 +184,7 @@ AI spells out what a human writer would leave the reader to infer.
 
 ### 6B. Over-writing the body and the senses
 
-- **Emotion shown through body sensations** (81% vs 38%). "Her throat closed. Ice crawled down her spine. Her heart hammered against her ribs." Humans name feelings plainly far more often (29% vs 8%). Replace stacks of body sensations with the plain emotion ("She was terrified") or one concrete action. One body cue is fine. A string of them is the tell. This reverses the usual "show, don't tell" advice, so don't add body-sensation imagery that isn't there.
+- **Emotion shown through body sensations** (81% vs 38%). "Her throat closed. Ice crawled down her spine. Her heart hammered against her ribs." Humans name feelings plainly far more often (29% vs 8%). Replace a stack of body sensations with the feeling in the writer's own words, or with one concrete action from the draft that shows it. Don't default to a bare one-line "He was nervous." or "She was afraid.", which has become a rewrite tic of its own. Attach the feeling to an action or detail already in the draft. One body cue is fine. A string of them is the tell. This reverses the usual "show, don't tell" advice, so don't add body-sensation imagery that isn't there.
 - **Setting that mirrors the mood.** "Outside, the storm raged, as restless as the thoughts inside him." Rain at the funeral, the lamp dimming as hope fades. Cut the mirroring link. Weather and rooms can simply be what they are.
 - **Smell-heavy, dense sensory description** (smell 82% vs 57%). "The air smelled of rain, old paper and something like regret." Keep the senses that matter to the moment and drop decorative ones, especially smells added for atmosphere and abstract nouns used as scents.
 - **Tacked-on nature and ecology.** Moss, birds, seasons and "the earth" turning up in scenes where they do no work. Trim them.
@@ -252,7 +257,7 @@ The script gives every text a score from 0 to 1 for how strongly it shows the pa
 
 When the text has quotations, code, file paths, links or emoji, the report adds a line saying they came through unchanged, such as "Left as-is: 3 quotations, 1 code snippet and 1 link". Always keep that line, so the user can see those parts weren't touched. If the report has a "Changed in the rewrite" line, restore the items it names from the original and run the report again before you deliver.
 
-If the rewrite had to drop something that carried meaning or rhythm, add one line saying what was lost, so the user can put it back. Keep the report this short in default mode. In notes or review mode, add the detailed `score` breakdown.
+If the rewrite had to drop something that carried meaning or rhythm, add one line saying what was lost, so the user can put it back. Add one line saying whether this was a light edit or a full rewrite. Keep the report this short in default mode. In notes or review mode, add the detailed `score` breakdown.
 
 **On AI watermarks.** Some AI providers build statistical watermarks into word choice so readers and regulators can tell text came from an AI. This skill doesn't try to remove them and doesn't claim to. A full rewrite in the writer's own words changes wording anyway, but that's a side effect, and no tool here can check for a watermark. Never describe output as watermark-free, undetectable or proven human.
 
@@ -280,12 +285,13 @@ When the text is slide content:
 2. Search for "not", "n't", "rather than", "instead of", "just" and "only". Remove any reject-then-assert framing.
 3. Search for a form of "to be" followed by a past participle (was approved, were delayed, is marked, been reviewed). Name the actor unless the sentence describes a state.
 4. Check every title and label. Does any start with a bare command verb? Does any decorate without informing?
-5. Check for Part 4 words used as decoration, -ing tail clauses, vague authorities and inflated significance.
-6. Check the first and last sentences for framing, recaps, offers or chatbot residue.
+5. Check for Part 4 words used as decoration, -ing tail clauses, ", which suggests / means / shows" tails, vague authorities and inflated significance.
+6. Check the first and last sentences for framing, recaps, offer closings ("I can send you...", "happy to walk you through...") or chatbot residue.
 7. Read it as the writer speaking to a colleague. Does each sentence say something specific? Does anything sound mechanical?
 8. For narrative or reflective text, check Part 6. Look for:
    - a stated moral or life-lesson line
    - a stack of body sensations standing in for a named feeling
+   - a bare one-line feeling such as "He was nervous."
    - weather or rooms that mirror the mood
    - decorative smells
    - unnamed allusions
@@ -295,6 +301,8 @@ When the text is slide content:
 9. Compare it with the original. Every fact, number, name, event and real qualifier is still there. You invented nothing and made no structural change unless the user asked for one. Every quotation matches the original word for word.
 10. Run the Part 7 report on the original and the finished text. Confirm that the after score is lower, that no Part 1 pattern is left, that hidden characters are gone, and that text in other alphabets came through unchanged. The report's "Left as-is" line covers quotations, code, file paths, links and emoji. If it also has a "Changed in the rewrite" line, fix those items first.
 11. In Short and simple mode, confirm that the sentences are short, that no list has more than three bullets, and that the rewrite kept every fact.
+12. In a light edit, confirm that every sentence that followed the rules is unchanged, that the ideas come in the writer's order, and that the rhythm passes the Part 5 check.
+13. Can you still tell what the writer thinks? If an opinion, hedge or reaction from the draft is gone, put it back.
 
 ## Review mode
 
@@ -311,14 +319,28 @@ Use this when the user wants a list of flags and no rewrite.
 Example finding:
 > Paragraph 2, "Customer support is not a cost center. It's the heart of the brand." This is the "It's not X, it's Y" AI-ism, because it rejects a claim nobody made to assert another. Plainer: "Customer support shapes how people see the brand."
 
+## Feedback mode
+
+Use this when the user wants to revise the text themselves and asks for feedback without a rewrite.
+
+- Quote the passage and say where it is, as in Review mode.
+- Explain the problem in one sentence, using the Review mode category names.
+- Ask a question the writer can answer from their own knowledge, such as "What changed for a new employee?" or "Which number shows the improvement?" Don't supply replacement wording, because the point is that the writer writes it.
+- For a long text, list the most important findings first and stop at about ten.
+- Note what already works, so the writer knows what to keep.
+- When the user brings back a revision, compare it with the earlier draft as Review mode does, and list which findings are fixed and which remain.
+
 ## Short and simple mode
 
 Use this when the user asks for plain, short wording, such as "keep it simple", "the short version", "use small words" or "explain it like I'm five". It stays on for the rest of the conversation, for every rewrite and every reply, until the user asks for the usual style again ("back to your usual style", "full sentences again"). Then go back to the default behavior and drop the short style completely.
 
+**Who it suits.** This mode is for readability. It picks everyday words that are easy to understand and easy to predict, and its short sentences may not suit formal writing, such as academic papers, legal documents, grant proposals or formal letters. When the text is formal, add one line with the result saying so, so the user can decide whether the short style fits.
+
 **What changes**
 
-The usual style already uses everyday words, drops filler, gives the answer first and keeps exact names exact (Default behavior, Parts 4 and 5). This mode goes further:
+The usual style keeps the writer's words unless they're inflated or unclear, drops empty filler and keeps exact names exact (Default behavior, Parts 4 and 5). This mode goes further:
 
+- **Small words.** Pick the shortest everyday word that keeps the meaning, and keep a longer word only when no short one fits. Some common swaps: buy for purchase, help for assist, show for demonstrate, enough for sufficient, many for numerous, get for obtain, need for require, about for regarding, so for consequently and try for attempt.
 - **Short sentences.** Split a long sentence into several short ones. Build each one as who acts, the action, and what it acts on. A one-word answer, such as yes or no, is fine when it answers the question.
 - **Short lists.** Use three bullets at most, each about five words long.
 - **Fewer articles.** "A", "an" and "the" can go now and then, when the sentence still reads smoothly without them. Keep them wherever dropping them would blur the meaning.
@@ -347,8 +369,13 @@ The usual style already uses everyday words, drops filler, gives the answer firs
 
 ## Worked examples
 
+**Before (light edit):** "I think the new rota mostly works. The handover at 6 is still messy, and honestly nobody reads the shared log. In order to fix this, we should leverage the existing Slack channel to facilitate a seamless handover."
+**After (light edit):** "I think the new rota mostly works. The handover at 6 is still messy, and honestly nobody reads the shared log. To fix this, we should use the existing Slack channel for the handover."
+**Questions after the report:** "What goes wrong at the 6 o'clock handover? Who would post in the Slack channel?"
+(The first two sentences follow the rules, so they stay word for word, including "I think" and "honestly". The third loses "In order to", "leverage", "facilitate" and "seamless". The questions ask for details only the writer has.)
+
 **Before:** "In today's fast-paced academic landscape, our new lab notebook template isn't just a form — it's a gateway to more reproducible science, fostering transparency and driving meaningful impact."
-**After:** "The new lab notebook template gives every experiment the same structure, which makes results easier to reproduce."
+**After:** "The new lab notebook template gives every experiment the same structure, so results are easier to reproduce."
 
 **Before:** "Data is cleaned; models are trained; results are reviewed — and the paper moves forward."
 **After:** "We clean the data, train the models and review the results before the paper goes out."
@@ -364,12 +391,12 @@ The usual style already uses everyday words, drops filler, gives the answer firs
 **After:** "The three-question check-in uses a 1-5 scale and one open-ended question."
 
 **Before (email):** "I hope this message finds you well! I wanted to reach out to touch base regarding the proposal, which was reviewed by our team last week. It's not just a budget request — it's a roadmap for sustainable growth. Please let me know if you have any questions!"
-**After (email):** "Our team reviewed the proposal last week. It sets out the budget we're requesting and what it would cover. I'm happy to walk you through the numbers."
-(The rewrite adds no facts. If the draft had named the amount or timeframe, those details would stay.)
+**After (email):** "Our team reviewed the proposal last week. It sets out the budget we're requesting and what it would cover."
+(The rewrite adds no facts and drops the closing offer along with the greeting. If the draft had named the amount or timeframe, those details would stay.)
 
 **Before (story):** "Elena stood at the window as the rain fell, mirroring the storm inside her. Her chest tightened, ice crawled down her spine, and the scent of wet earth and old memories filled her lungs. She realized, at last, that letting go was not the same as forgetting. It was a way of carrying him with her."
-**After (story):** "Elena stood at the window and watched the rain. She was afraid. She decided she could let him go without forgetting him."
-(The rewrite removes the setting-as-mirror line, the stack of body sensations, the decorative smell, the reject-then-assert aphorism and the stated lesson. It keeps her decision, which is the actual event, and names the feeling the body cues pointed to. It doesn't invent a reason for her fear, because the draft gave none.)
+**After (story):** "Elena stood at the window and watched the rain, afraid. She decided she could let him go without forgetting him."
+(The rewrite removes the setting-as-mirror line, the stack of body sensations, the decorative smell, the reject-then-assert aphorism and the stated lesson. It keeps her decision, which is the actual event, and names the feeling the body cues pointed to inside the sentence that places her at the window, with no bare "She was afraid." line. It doesn't invent a reason for her fear, because the draft gave none.)
 
 ## Script
 
