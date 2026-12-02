@@ -605,7 +605,7 @@ def score(text):
 
 COMMON_WORDS_FILE = "common_words.txt"
 COMMON_LIST_SIZE = 5000
-_SENTENCE_START = re.compile(r"(?:^|[.!?][\"'”’)\]]*\s+|\n\s*(?:[-*•]\s+)?)$")
+_SENTENCE_START = re.compile(r"(?:\A|[.!?][\"'\u201d\u2019)\]]*|\n)\s*(?:[-*\u2022]\s+)?$")
 
 
 def load_common_words(path=None):
@@ -623,8 +623,10 @@ def _rarity_words(text):
     # A title such as "Dr." doesn't end a sentence, so the name after it counts as mid-sentence.
     body = re.sub(r"\b(Dr|Mr|Mrs|Ms|Prof|St|Mt|Jr|Sr)\.", r"\1 ", body)
     tokens = []
-    for m in re.finditer(r"[A-Za-zÀ-ɏ]+(?:'[A-Za-z]+)?", body):
+    for m in re.finditer(r"[A-Za-z0-9\u00c0-\u024f]+(?:'[A-Za-z]+)?", body):
         w = m.group(0)
+        if any(ch.isdigit() for ch in w):
+            continue
         if w.lower().endswith("'s"):
             w = w[:-2]
         starts = bool(_SENTENCE_START.search(body[:m.start()]))

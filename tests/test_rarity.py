@@ -41,6 +41,16 @@ class WhatItCounts(unittest.TestCase):
         self.assertNotIn("priya", r["rare"])
         self.assertIn("moreover", r["rare"])
 
+    def test_skips_whole_words_with_digits(self):
+        self.assertEqual(tools.rarity("We measured 25mg and 30mg.", COMMON)["rare"], [])
+
+    def test_sentence_openers_after_indents_and_bullets(self):
+        for text in ("Moreover, we utilize the freezer.", "  Moreover, we utilize the freezer.",
+                     "- Moreover, we utilize the freezer.", "Fine.\n\n  - Moreover, we utilize the freezer."):
+            with self.subTest(text=text):
+                self.assertIn("moreover", tools.rarity(text, COMMON)["rare"])
+        self.assertNotIn("okafor", tools.rarity("- Ask Okafor first.", COMMON)["rare"])
+
     def test_possessives_and_curly_apostrophes(self):
         r = tools.rarity("The freezer’s door and the team’s plan don’t match.", COMMON)
         self.assertEqual(r["rare"], ["freezer"])
