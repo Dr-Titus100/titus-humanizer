@@ -4,6 +4,7 @@ Usage:
   python3 titus_tools.py clean INPUT > CLEANED          (cleanup counts go to stderr)
   python3 titus_tools.py score INPUT                    (score report for one text)
   python3 titus_tools.py report ORIGINAL REWRITE        (before/after report)
+  python3 titus_tools.py rarity INPUT [REWRITE]         (word-rarity check, needs common_words.txt)
 
 Standard library only. The score counts the writing habits this skill edits out.
 titus-humanizer is a humanizer skill. It isn't an AI detector.
@@ -600,6 +601,99 @@ def score(text):
     return result
 
 
+# ---------------------------------------------------------------- word rarity
+
+COMMON_WORDS_FILE = "common_words.txt"
+COMMON_LIST_SIZE = 5000
+_SENTENCE_START = re.compile(r"(?:^|[.!?][\"'”’)\]]*\s+|\n\s*(?:[-*•]\s+)?)$")
+
+
+def load_common_words(path=None):
+    """The common-word list that sits next to this script, as a set. Lines starting with # are notes."""
+    path = path or os.path.join(os.path.dirname(os.path.abspath(__file__)), COMMON_WORDS_FILE)
+    with open(path, encoding="utf-8") as f:
+        return {w.strip().lower() for w in f if w.strip() and not w.startswith("#")}
+
+
+def _rarity_words(text):
+    """The words the rarity check counts, lower-cased, in order. It skips quoted text, code, links and
+    paths (as the score does), words with digits, and names: a word that is capitalized every time it
+    appears and at least once in the middle of a sentence. A possessive 's is dropped."""
+    body = _strip_code(text).replace("’", "'")
+    # A title such as "Dr." doesn't end a sentence, so the name after it counts as mid-sentence.
+    body = re.sub(r"\b(Dr|Mr|Mrs|Ms|Prof|St|Mt|Jr|Sr)\.", r"\1 ", body)
+    tokens = []
+    for m in re.finditer(r"[A-Za-zÀ-ɏ]+(?:'[A-Za-z]+)?", body):
+        w = m.group(0)
+        if w.lower().endswith("'s"):
+            w = w[:-2]
+        starts = bool(_SENTENCE_START.search(body[:m.start()]))
+        tokens.append((w, starts))
+    capital, mid = Counter(), set()
+    for w, starts in tokens:
+        if w[0].isupper() and w != "I":
+            capital[w.lower()] += 1
+            if not starts:
+                mid.add(w.lower())
+    total = Counter(w.lower() for w, _ in tokens)
+    names = {w for w in mid if capital[w] == total[w]}
+    return [w.lower() for w, _ in tokens if w.lower() not in names]
+
+
+_CONNECTORS = {"additionally", "moreover", "furthermore", "notably"}
+
+
+def is_part4_word(word):
+    """True for a word the skill removes on purpose: Part 4 AI vocabulary or a stock connector."""
+    rx = dict((label, r) for label, r, _ in COMPILED)["AI vocabulary"]
+    return word in _CONNECTORS or bool(rx.fullmatch(word))
+
+
+def rarity(text, common):
+    """Share of counted words outside the common-word list, and the rare words themselves."""
+    words = _rarity_words(text)
+    rare = [w for w in words if w not in common]
+    share = len(rare) / len(words) if words else None
+    return {"words": len(words), "rare": rare, "share": share}
+
+
+def _share_line(r):
+    return "not available (no words to count)" if r["share"] is None else f"{round(r['share'] * 100)}%"
+
+
+def _word_list(words, limit=15):
+    shown = list(dict.fromkeys(words))[:limit]
+    more = len(set(words)) - len(shown)
+    return ", ".join(shown) + (f" and {more} more" if more > 0 else "") if shown else "none"
+
+
+def rarity_report(original, rewrite=None, common=None):
+    """The rarity command's output for one text, or for an original and its rewrite."""
+    common = common if common is not None else load_common_words()
+    before = rarity(clean(original)[0], common)
+    lines = []
+    if rewrite is None:
+        lines.append(f"Rare-word share: {_share_line(before)} of {before['words']} words "
+                     f"are outside the {COMMON_LIST_SIZE:,} most common English words")
+        lines.append(f"Rare words: {_word_list(before['rare'])}")
+    else:
+        after = rarity(clean(rewrite)[0], common)
+        lines.append(f"Rare-word share: {_share_line(before)} before, {_share_line(after)} after "
+                     f"(words outside the {COMMON_LIST_SIZE:,} most common English words)")
+        kept = set(after["rare"])
+        dropped = [w for w in before["rare"] if w not in kept]
+        added = [w for w in after["rare"] if w not in set(before["rare"])]
+        lines.append(f"Rare words the rewrite dropped: {_word_list([w for w in dropped if not is_part4_word(w)])}")
+        part4 = [w for w in dropped if is_part4_word(w)]
+        if part4:
+            lines.append(f"Dropped on purpose (Part 4 words): {_word_list(part4)}")
+        lines.append(f"Rare words the rewrite added: {_word_list(added)}")
+    lines.append("There is no normal range. The share depends on the topic and the genre, so compare a rewrite "
+                 "with its own original.")
+    lines.append(NOT_A_DETECTOR)
+    return "\n".join(lines)
+
+
 # The Part 1 hard rules run from the top of PATTERNS to "chatbot residue".
 HARD_RULES = [label for label, _, _ in PATTERNS[:[p[0] for p in PATTERNS].index("chatbot residue") + 1]]
 NOT_A_DETECTOR = "titus-humanizer is a humanizer skill. It isn't an AI detector."
@@ -658,7 +752,7 @@ def _read(path):
 
 
 def main(argv):
-    if len(argv) < 3 or argv[1] not in ("clean", "score", "report"):
+    if len(argv) < 3 or argv[1] not in ("clean", "score", "report", "rarity"):
         sys.exit(__doc__)
     cmd = argv[1]
     if cmd == "clean":
@@ -681,6 +775,13 @@ def main(argv):
         if skipped:
             print(skipped)
         print(NOT_A_DETECTOR)
+    elif cmd == "rarity":
+        try:
+            common = load_common_words()
+        except OSError:
+            sys.exit(f"The rarity check needs {COMMON_WORDS_FILE} in the same folder as this script.")
+        rewrite = _read(argv[3]) if len(argv) > 3 else None
+        print(rarity_report(_read(argv[2]), rewrite, common))
     else:
         text, _ = report(_read(argv[2]), _read(argv[3]))
         print(text)
