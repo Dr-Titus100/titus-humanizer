@@ -1,6 +1,6 @@
 # Tests
 
-These tests check `skills/titus-humanizer/scripts/titus_tools.py`, the script behind the hidden-character cleanup and the AI-pattern score. They use only the Python standard library, so you need Python 3.9 or later and nothing else. GitHub runs them on every push and pull request.
+These tests check `skills/titus-humanizer/scripts/titus_tools.py`, the script behind the hidden-character cleanup and the AI-habit score. They use only the Python standard library, so you need Python 3.9 or later and nothing else. GitHub runs them on every push and pull request.
 
 ## Running them
 
@@ -17,14 +17,16 @@ python3 -m unittest discover -s tests -v
 | `test_cleanup.py` | What the cleanup removes (zero-width spaces, text-direction controls, stray tag characters, odd spaces, look-alike letters, including inside quotations) and what it keeps (emoji, flags, Persian and Russian text, code, URLs, aligned resume columns) |
 | `test_patterns.py` | One sentence each pattern must catch and one it must leave alone, plus the score's thresholds, the 30-word minimum, the dampening of short texts and the check that the score skips code, quoted text, links, file paths and emoji but still counts apostrophes ("don't", "students'") and inch marks ("a 12" tablet"). A new pattern without an example here fails the suite. |
 | `test_examples.py` | The resume and prose examples in `fixtures/`, compared with the stored output in `expected/`. It also checks that every rewrite scores lower than its original, keeps no hard-rule pattern and keeps every quotation word for word, and that plain human writing scores low. It also checks the report's "Left as-is" and "Changed in the rewrite" lines: each of the five kinds (quotations, code, file paths, links, emoji) kept and changed, a link or path that only gained characters, code inside a quote, a link that ends in a bracket and a flag emoji. |
+| `test_script_output.py` | Piping the output into `head` without an error, line breaks inside a sentence, resumes and slides (which skip the rhythm check), the rhythm check itself, the "Words kept from the original" share, the hard-rule line and the closing line of every report. It also checks the plain drafts in `fixtures/drafts/`: both edits leave no hard-rule pattern, the light edit keeps at least 85% of the words and every sentence that already followed the rules, and the full rewrite keeps fewer words than the light edit. |
 
 ## The examples
 
-`fixtures/resume/` and `fixtures/prose/` hold short documents written for these tests. The people and companies in them are fictional.
+`fixtures/resume/`, `fixtures/prose/` and `fixtures/drafts/` hold short documents written for these tests. The people and companies in them are fictional.
 
 - A file ending in `_rewrite.txt` is a hand-edited rewrite of the file with the same name. Each pair has a stored before-and-after report.
 - A file starting with `human_` is plain writing that should pass. `human_resume.txt` uses date ranges such as "Fall 2018 – Spring 2020" and bullets at the start of lines, which the punctuation rules allow. `human_pasted_feedback.txt` contains zero-width spaces, a non-breaking space and a Cyrillic "а" inside an English word, so it tests the cleanup on a whole document.
 - `nested_quotes.txt` is an email with quotes inside quotes. Its rewrite keeps every quotation word for word and fixes only the text around them.
+- `fixtures/drafts/` holds plain drafts a person might write, with only a few habits the skill edits out. Each draft has a `_light.txt` light edit and a `_full.txt` full rewrite, and each edit has a stored report.
 - The other files are drafts full of AI-writing patterns.
 
 For each example, `expected/` stores what the script prints for it, followed by every pattern it found and the line it found it on:
@@ -42,10 +44,10 @@ If your change moves a score, a pattern count or a hit, `test_examples.py` fails
 ```
 --- tests/expected/resume__ai_resume.score.txt (stored)
 +++ tests/expected/resume__ai_resume.score.txt (script now)
--Pattern density: 13.26 per 100 words, sentence-length variation: 0.65, word variety: 0.91
--  AI vocabulary x10, e.g. "leveraging"
-+Pattern density: 12.84 per 100 words, sentence-length variation: 0.65, word variety: 0.91
-+  AI vocabulary x9, e.g. "leveraging"
+-Pattern density: 13.26 per 100 words, sentence-length variation: None, word variety: 0.91
+-  AI vocabulary (check in context) x10, e.g. "leveraging"
++Pattern density: 12.84 per 100 words, sentence-length variation: None, word variety: 0.91
++  AI vocabulary (check in context) x9, e.g. "leveraging"
 ```
 
 If the change is what you meant, save the new output and commit it with your change:

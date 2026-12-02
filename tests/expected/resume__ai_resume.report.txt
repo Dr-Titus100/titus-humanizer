@@ -1,7 +1,11 @@
 # before: tests/fixtures/resume/ai_resume.txt
 # after:  tests/fixtures/resume/ai_resume_rewrite.txt
 
-AI-pattern score: 0.80 (high) before, 0.01 (low) after
-Patterns before: AI vocabulary x10, arrow, bar or inline dot x6, em dash x2, passive voice (heuristic) x2, tacked-on -ing clause x2, semicolon x1
+AI-habit score: 0.80 (high) before, 0.02 (low) after
+Patterns before: AI vocabulary (check in context) x10, arrow, bar or inline dot x6, em dash x2, passive voice (check in context) x2, tacked-on -ing clause x2, semicolon x1
 Patterns left after: none
+Hard-rule patterns left: none
+Rhythm check on the rewrite: skipped (list or slide layout)
+Words kept from the original: 45%
 Hidden characters removed: none
+titus-humanizer is a humanizer skill. It isn't an AI detector.

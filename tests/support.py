@@ -83,18 +83,24 @@ def hits_by_line(text):
 
 
 def hard_rule_labels():
-    """Labels of the Part 1 hard-rule patterns, which should never be left in a finished rewrite.
+    """Labels of the Part 1 hard-rule patterns, which should never be left in a finished rewrite."""
+    return list(tools.HARD_RULES)
 
-    Part 1 runs from the top of PATTERNS to "chatbot residue". The passive-voice pattern is left out
-    because it is a heuristic: it also matches sentences that describe a state, which the skill allows.
-    """
-    labels = []
-    for label, _, _ in tools.PATTERNS:
-        if label != "passive voice (heuristic)":
-            labels.append(label)
-        if label == "chatbot residue":
-            return labels
-    raise AssertionError('PATTERNS no longer contains "chatbot residue"; update hard_rule_labels()')
+
+DRAFTS = "drafts"
+
+
+def draft_sets():
+    """(draft, light edit, full rewrite) fixture sets in tests/fixtures/drafts. A draft is plain text a
+    person wrote with a few habits the skill edits out. Each one has a _light.txt and a _full.txt version."""
+    names = set(fixtures())
+    sets = []
+    for n in sorted(names):
+        if n.startswith(DRAFTS + "/") and not n.endswith(("_light.txt", "_full.txt")):
+            light, full = n.replace(".txt", "_light.txt"), n.replace(".txt", "_full.txt")
+            if light in names and full in names:
+                sets.append((n, light, full))
+    return sets
 
 
 def snapshot(name):
@@ -122,6 +128,9 @@ def all_snapshots():
     snaps = {expected_path(n, "score"): snapshot(n) for n in fixtures()}
     for original, rewrite in pairs():
         snaps[expected_path(original, "report")] = pair_snapshot(original, rewrite)
+    for draft, light, full in draft_sets():
+        snaps[expected_path(draft, "light.report")] = pair_snapshot(draft, light)
+        snaps[expected_path(draft, "full.report")] = pair_snapshot(draft, full)
     return snaps
 
 

@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+- The skill edits lightly by default. It keeps each sentence that follows the rules, along with the writer's word choices, order and paragraphs, and changes only the wording that breaks a rule. A full rewrite happens when the user asks for one or says a model wrote the draft. The report says which kind of edit it made.
+- After the report, the skill asks two or three questions about details only the writer knows and folds the answers into the next pass.
+- A new Feedback mode quotes each problem and asks a question the writer can answer, with no replacement wording, for writers who want to revise the text themselves.
+- The usual style keeps the writer's words unless they're inflated, unclear or on the Part 4 list. The swap list of everyday words (buy for purchase, get for obtain) moved back to Short and simple mode only.
+- The skill keeps the writer's real hedges, opinions and reactions, such as "I think" or "probably", and cuts only stacked hedges and empty filler.
+- The skill keeps the writer's order of ideas, paragraphs and rough length. It moves the main point to the front only in emails and answers to questions, and no longer says the result is usually shorter.
+- Part 3 flags two tics that AI rewrites use in place of old ones: ", which suggests / means / shows" tails and offer closings such as "I'm happy to walk you through the numbers". Part 6 no longer fixes a stack of body sensations with a bare "She was afraid." line.
+- The rhythm rule has a target: in about every 100 words, at least one sentence under 6 words and one over 25, and no three sentences in a row of about the same length.
+- Short and simple mode says it suits readability, that its everyday words are easy to understand and predict, and that its short sentences may not suit formal writing.
+- The worked examples, the README examples and the ChatGPT instructions follow these changes.
+- Passive voice moved from the hard rules to Part 3 as a judgment call. The skill still names who acted when the passive hides it, and it allows the passive where the genre expects it, as in a methods section or a lab report. Part 1 now has six hard rules.
+- The punctuation rule asks for the other plain marks where they fit: a real question, parentheses for an aside and a colon before a list.
+- Short and simple mode applies to the request where the user asked for it. It stays on for later requests only when the user asks for that.
+- The skill takes a second pass only when a hard-rule pattern is left. When none is left but the score is still high, it says so and asks the user whether they want a second pass.
+- The score is now the AI-habit score. The `score` and `report` output ends with "titus-humanizer is a humanizer skill. It isn't an AI detector."
+- Script: piping the output into a command that stops early, such as `head`, no longer prints a BrokenPipeError traceback.
+- Script: a line break inside a sentence no longer ends the sentence, so text wrapped at a fixed width scores the same as unwrapped text. Blank lines, bullets and headings still end one.
+- Script: the AI vocabulary pattern skips common technical uses ("robust standard errors", "robust to outliers", "landscape mode", "test harness", "elevated blood pressure") and literal ones ("desert landscape"). The passive-voice pattern skips participles that usually describe a state, such as "pleased", "located" and "tired". The output marks both patterns "check in context". The passive-voice label lost "(heuristic)".
+- Script: three new patterns, ", which suggests / means / shows" tails ("explanation tail"), offer closings such as "I'm happy to walk you through" ("offer closing") and a bare one-line feeling such as "He was nervous." ("bare feeling line").
+- Script: the `score` output and the report list any hard-rule pattern left and run the Part 5 rhythm check, which looks for a sentence under 6 words and one over 25 in each stretch of about 100 words, and for three sentences in a row of about the same length. The check doesn't change the score, since the rhythm part already measures sentence length.
+- Script: resumes, slides and other text laid out as short lines skip the rhythm part of the score and the rhythm check.
+- Script: the report gives the share of the original's words the rewrite kept, in order, as "Words kept from the original: 82%".
+- Tests: new plain drafts in `tests/fixtures/drafts/`, each with a light edit and a full rewrite, check that a light edit keeps at least 85% of the words and every sentence that followed the rules. New tests cover each script change above. The email, story and nested-quotes rewrites no longer end with an offer, an explanation tail or a bare feeling line.
+
 ## v1.3.0 (2026-11-29)
 
 - A new Short and simple mode writes with small words, short sentences, no filler and lists of three bullets at most, when the user asks for it. It stays on until the user asks for the usual style again. Facts, quoted text, numbers, paths and code stay exact, and the hard rules still apply. The README, the ChatGPT instructions and the skill description mention it.

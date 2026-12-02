@@ -1,14 +1,14 @@
-"""titus-humanizer tools: hidden-character cleanup and an AI-pattern score from 0 to 1.
+"""titus-humanizer tools: hidden-character cleanup and an AI-habit score from 0 to 1.
 
 Usage:
   python3 titus_tools.py clean INPUT > CLEANED          (cleanup counts go to stderr)
   python3 titus_tools.py score INPUT                    (score report for one text)
   python3 titus_tools.py report ORIGINAL REWRITE        (before/after report)
 
-Standard library only. The score is a gauge of the patterns this skill targets.
-It is not an authorship verdict and does not stand in for any commercial detector.
+Standard library only. The score counts the writing habits this skill edits out.
+titus-humanizer is a humanizer skill. It isn't an AI detector.
 """
-import math, re, sys, unicodedata
+import difflib, math, os, re, sys, unicodedata
 from collections import Counter
 
 # ---------------------------------------------------------------- cleanup
@@ -141,11 +141,11 @@ PATTERNS = [
     ("reject-then-assert", r"\b(?:is|are|was|were|it'?s|this is|that'?s)\s*(?:n't|not)\s+(?:just|only|merely|simply|about)?\b[^.!?]{0,70}?[,.—]\s*(?:it'?s|it is|they'?re|but|this is)\b", 1.0),
     ("not only / not just ... but", r"\bnot\s+(?:only|just|merely)\b[^.!?]{1,80}\bbut\b", 1.0),
     ("rather than contrast", r"\brather\s+than\b", 0.4),
-    ("passive voice (heuristic)", r"\b(?:is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?(?:\w+ed|built|done|made|given|taken|seen|known|shown|written|held|kept|led|set|found)\b", 0.35),
     ("slogan fragment", r"(?:^|[.!?]\s+)(?:One|No|Every)\s+\w+\.\s+(?:One|No|Every)\s+\w+\.", 1.2),
     ("illustrative hedging", r"\b(?:illustrative|for reference only|for discussion only|directional(?:ly)?|placeholder (?:data|values?))\b", 0.9),
     ("chatbot residue", r"\b(?:certainly!|great question|i hope this helps|let me know if|happy to help|as an ai\b|here(?:'s| is) (?:a|an|the) (?:polished|revised|rewritten)|below is (?:a|an|the))", 1.5),
     # Part 3 substance and tone
+    ("passive voice", r"\b(?:is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?(?:\w+ed|built|done|made|given|taken|seen|known|shown|written|held|kept|led|set|found)\b", 0.35),
     ("inflated significance", r"\b(?:pivotal (?:moment|role)|a testament to|stands? as a|plays? a (?:vital|crucial|key|pivotal) role|evolving landscape|indelible mark|deeply rooted|marks? a (?:shift|turning point|new era)|setting the stage|broader (?:trend|movement|shift))\b", 1.0),
     ("vague authority", r"\b(?:experts (?:say|argue|note|agree|believe)|observers (?:note|say)|research (?:shows|suggests|consistently)|studies (?:show|suggest)|several sources|industry reports|critics (?:say|argue))\b", 0.8),
     ("tacked-on -ing clause", r",\s+(?:highlighting|underscoring|emphasizing|ensuring|reflecting|symbolizing|showcasing|contributing to|fostering|cementing|solidifying|paving the way)\b", 0.9),
@@ -153,6 +153,8 @@ PATTERNS = [
     ("synthetic balance", r"\bwhile\b[^.!?]{3,60}\b(?:offers?|provides?|brings?)\b[^.!?]{3,60}\balso (?:presents?|poses?|brings?|comes with)\b", 0.9),
     ("canned ending", r"(?:^|[.!?]\s+)(?:in conclusion|in summary|overall|ultimately|to sum up|all in all|at the end of the day)\b", 0.8),
     ("over-hedging", r"\b(?:may potentially|could possibly|might possibly|it may be worth considering)\b", 0.8),
+    ("explanation tail", r",\s+which\s+(?:suggests|means|shows|indicates|implies|highlights|signals|reflects)\b", 0.7),
+    ("offer closing", r"\b(?:i(?:'m| am) (?:happy|glad) to (?:walk|share|send|go over|answer|talk)|happy to walk you through|i can (?:walk you through|send you|share the|go over)|feel free to (?:reach out|get in touch|contact)|(?:don't|do not) hesitate to|plans? to act on)\b", 1.0),
     ("bureaucratic filler", r"\b(?:at this point in time|in order to|due to the fact that|the process of|each and every|first and foremost)\b", 0.6),
     # Part 4 vocabulary
     ("AI vocabulary", r"\b(?:delve[sd]?|tapestry|testament|pivotal|crucial|underscor(?:e|es|ed|ing)|showcas(?:e|es|ed|ing)|foster(?:s|ed|ing)?|intricate|interplay|landscape|realm|navigat(?:e|es|ing) (?:the|a)|embark(?:s|ed|ing)?|meticulous(?:ly)?|vibrant|enduring|garner(?:s|ed)?|bolster(?:s|ed)?|resonat(?:e|es|ed)|robust|seamless(?:ly)?|holistic|synerg(?:y|ies|istic)|multifaceted|transformative|groundbreaking|game[- ]changer|paradigm shift|nestled|leverag(?:e|es|ed|ing)|harness(?:es|ed|ing)?|unlock(?:s|ed|ing)?|elevat(?:e|es|ed)|empower(?:s|ed|ing)?|utiliz(?:e|es|ed|ing)|facilitat(?:e|es|ed)|commence[sd]?)\b", 0.6),
@@ -165,6 +167,7 @@ PATTERNS = [
     ("emotion as body sensation", r"\b(?:(?:chest|throat|stomach|jaw) (?:tightened|clenched|dropped|knotted|closed)|heart (?:pounded|hammered|raced|sank)|breath (?:caught|hitched)|(?:a )?(?:chill|shiver|ice) (?:ran|crawled|crept) (?:down|up) (?:her|his|their|my) spine|cold sweat)\b", 0.8),
     ("setting as mirror", r"\b(?:mirroring (?:the|her|his|their|my)|as if the (?:sky|weather|world|room|storm) (?:knew|understood|mourned|felt)|(?:the|a) storm (?:inside|within) (?:her|him|them|me))\b", 0.9),
     ("decorative smell", r"\b(?:smelled of|scent of|aroma of|the smell of)\b", 0.4),
+    ("bare feeling line", r"(?m)(?:^|[.!?][\"'\u201d\u2019]?\s+)(?:he|she|they|i|we|you)\s+(?:was|were|am|is|are|felt|feel)\s+(?:so\s+|very\s+)?(?:nervous|afraid|scared|terrified|sad|angry|anxious|worried|happy|lonely|furious|ashamed|relieved|excited|heartbroken|numb)\.", 0.6),
     ("tidy inner resolution", r"\b(?:made peace with|for the first time in (?:years|a long time|forever)|(?:finally|at last) (?:felt|understood|accepted))\b", 0.8),
 ]
 COMPILED = [(label, re.compile(rx, re.IGNORECASE), w) for label, rx, w in PATTERNS]
@@ -183,8 +186,58 @@ def _is_range(body, m):
     return bool(RANGE_END.match(lw)) and bool(RANGE_END.match(rw))
 
 
+# Words that read as AI vocabulary in most prose but are exact terms in technical writing, or literal
+# in the sentence. The script skips the word when the next word (or the word before it) shows that use.
+TECHNICAL_AFTER = {
+    "robust": r"standard|errors?|regression|estimat\w*|statistics?|covariance|variance|inference|optimi[sz]ation|control|to\b|against",
+    "landscape": r"mode|orientation|format|architect\w*|painting|photo\w*|design",
+    "harness": r"wiring|cable",
+    "elevated": r"levels?|blood|risk|temperatures?|pressure|enzymes?|readings?",
+}
+TECHNICAL_BEFORE = {
+    "landscape": r"fitness|energy|potential|desert|mountain|rural|alpine|coastal|natural|painted|winter|open|flat|rolling",
+    "harness": r"test|safety|climbing|dog|wiring",
+}
+
+
+def _keep_vocabulary(body, m):
+    """False when an AI-vocabulary word is a technical term or literal in this sentence."""
+    word = m.group(0).lower()
+    stem = next((k for k in set(TECHNICAL_AFTER) | set(TECHNICAL_BEFORE) if word.startswith(k)), None)
+    if stem is None:
+        return True
+    after = re.match(r"[\s-]*(\w+)", body[m.end():])
+    before = re.search(r"(\w+)[\s-]*$", body[:m.start()])
+    if TECHNICAL_AFTER.get(stem) and after and re.fullmatch(TECHNICAL_AFTER[stem], after.group(1), re.I):
+        return False
+    if TECHNICAL_BEFORE.get(stem) and before and re.fullmatch(TECHNICAL_BEFORE[stem], before.group(1), re.I):
+        return False
+    return True
+
+
+# Past participles that usually describe a state after "is" or "was" ("I was pleased", "the lab is
+# located"), so the passive-voice pattern skips them.
+STATE_WORDS = set("""pleased interested excited tired worried concerned married divorced engaged retired surprised
+satisfied involved located based related qualified scared bored confused disappointed embarrassed exhausted
+frustrated delighted amazed annoyed convinced prepared supposed experienced skilled talented dedicated
+committed closed done""".split())
+
+
+def _keep_passive(body, m):
+    return m.group(0).split()[-1].lower() not in STATE_WORDS
+
+
 # Matches that a filter rejects are not counted (for example, date ranges on a resume).
-FILTERS = {"dash used as a break": lambda body, m: not _is_range(body, m)}
+FILTERS = {"dash used as a break": lambda body, m: not _is_range(body, m),
+           "AI vocabulary": _keep_vocabulary,
+           "passive voice": _keep_passive}
+
+# Patterns that also match ordinary uses, so the output asks the user to read each hit in its sentence.
+CHECK_IN_CONTEXT = {"AI vocabulary", "passive voice"}
+
+
+def _shown(label):
+    return f"{label} (check in context)" if label in CHECK_IN_CONTEXT else label
 
 # Words keep their apostrophes, straight or curly, so "don't" and "don’t" each count as one word.
 WORD_RE = re.compile(r"[A-Za-z0-9À-ɏ'\u2019]+")
@@ -374,10 +427,105 @@ def _join(parts):
     return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
 
 
-def _sentences(text):
-    lines = [l.strip() for l in text.splitlines() if l.strip()]
-    chunks = re.split(r"(?<=[.!?])\s+|\n+", "\n".join(lines))
+LIST_LINE = re.compile(r"^\s*(?:[-*•▪●]|\d+[.)]|#+)\s")
+ENDS_SENTENCE = re.compile(r"[.!?:][\"'”’)\]]*$")
+
+
+def _continues(prev, line):
+    """True when line carries on the sentence from prev after a soft wrap: prev has no end
+    punctuation and isn't a heading, line isn't a bullet, and either line starts in lower case
+    or prev is long enough to be part of a sentence."""
+    return bool(prev and line and not LIST_LINE.match(line) and not ENDS_SENTENCE.search(prev)
+                and not prev.startswith("#")
+                and (line[0].islower() or line[0].isdigit() or len(WORD_RE.findall(prev)) >= 8))
+
+
+def is_list_layout(text):
+    """True for resumes, slides and other text laid out as short lines: at least four lines, and at
+    least 60% of the words sit on bullets or on lines that end without punctuation and don't wrap
+    onto the next line. Counting words keeps an email's greeting and sign-off from making it look
+    like a list."""
+    lines = [l.strip() for l in text.splitlines()]
+    if sum(bool(WORD_RE.search(l)) for l in lines) < 4:
+        return False
+    total = listy = 0
+    for k, l in enumerate(lines):
+        n = len(WORD_RE.findall(l))
+        if not n:
+            continue
+        total += n
+        nxt = lines[k + 1] if k + 1 < len(lines) else ""
+        if LIST_LINE.match(l) or not (ENDS_SENTENCE.search(l) or _continues(l, nxt)):
+            listy += n
+    return listy / total >= 0.6
+
+
+def _sentences(text, layout=None):
+    """Split text into sentences. A sentence ends at end punctuation, a blank line, a bullet or a
+    heading. In prose, a line break inside a sentence (a soft wrap) doesn't end it. In a list
+    layout, each line is its own item."""
+    if layout is None:
+        layout = is_list_layout(text)
+    units = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            units.append("")
+        elif units and not layout and _continues(units[-1], line):
+            units[-1] += " " + line
+        else:
+            units.append(line)
+    chunks = []
+    for unit in units:
+        chunks += re.split(r"(?<=[.!?])\s+", unit)
     return [c for c in (s.strip() for s in chunks) if WORD_RE.search(c)]
+
+
+def rhythm_check(sents):
+    """The Part 5 rhythm check. Returns a list of problems, each a short description.
+
+    In each stretch of about 100 words there should be a sentence under 6 words and one over 25.
+    No three sentences in a row should be about the same length (within two words)."""
+    lengths = [len(WORD_RE.findall(s)) for s in sents]
+    problems = []
+    stretches, cur = [], []
+    for n in lengths:
+        cur.append(n)
+        if sum(cur) >= 100:
+            stretches.append(cur)
+            cur = []
+    if cur and sum(cur) >= 60:
+        stretches.append(cur)
+    elif cur and stretches:
+        stretches[-1] += cur
+    where = lambda k: "" if len(stretches) == 1 else f" in {k} of {len(stretches)} stretches of about 100 words"
+    no_short = sum(1 for st in stretches if min(st) >= 6)
+    no_long = sum(1 for st in stretches if max(st) <= 25)
+    if no_short:
+        problems.append("no sentence under 6 words" + where(no_short))
+    if no_long:
+        problems.append("no sentence over 25 words" + where(no_long))
+    runs, i = 0, 0
+    while i + 2 < len(lengths):
+        trio = lengths[i:i + 3]
+        if max(trio) - min(trio) <= 2:
+            runs += 1
+            i += 3
+        else:
+            i += 1
+    if runs:
+        problems.append(f"{runs} {'run' if runs == 1 else 'runs'} of three sentences of about the same length")
+    return problems
+
+
+def kept_share(original, rewrite):
+    """The share of the original's words that the rewrite kept, in order, from 0 to 1."""
+    a = [w.lower() for w in WORD_RE.findall(original)]
+    b = [w.lower() for w in WORD_RE.findall(rewrite)]
+    if not a:
+        return None
+    blocks = difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks()
+    return sum(blk.size for blk in blocks) / len(a)
 
 
 def _mattr(words, window=50):
@@ -401,7 +549,8 @@ def score(text):
     body = _strip_code(text)
     words = [w.lower() for w in WORD_RE.findall(body)]
     n = len(words)
-    sents = _sentences(body)
+    layout = is_list_layout(body)
+    sents = _sentences(body, layout)
     hits = []
     weighted = 0.0
     for label, rx, w in COMPILED:
@@ -410,7 +559,8 @@ def score(text):
         if found:
             hits.append((label, len(found), found[0].strip()))
             weighted += w * len(found)
-    result = {"words": n, "sentences": len(sents), "patterns": hits}
+    result = {"words": n, "sentences": len(sents), "patterns": hits, "list_layout": layout,
+              "rhythm": None if layout else rhythm_check(sents)}
     if n < MIN_WORDS:
         result.update(status="too short to score", score=None, tier="not scored")
         return result
@@ -418,19 +568,20 @@ def score(text):
     density = weighted / (n / 100.0)
     pattern_part = min(1.0, density / 4.0)
 
+    # Resumes and slides are lists of short lines, so sentence rhythm doesn't apply to them.
     lengths = [len(WORD_RE.findall(s)) for s in sents]
+    cv, rhythm_part, opener_part = None, None, 0.0
     if len(lengths) >= 3:
-        mean = sum(lengths) / len(lengths)
-        sd = math.sqrt(sum((x - mean) ** 2 for x in lengths) / (len(lengths) - 1))
-        cv = sd / mean if mean else 0.0
-        band = sum(8 <= x <= 20 for x in lengths) / len(lengths)
-        rhythm_part = max(0.0, min(1.0, (0.6 - cv) / 0.4))
-        if band >= 0.85 and len(lengths) >= 5:
-            rhythm_part = max(rhythm_part, 0.7)
+        if not layout:
+            mean = sum(lengths) / len(lengths)
+            sd = math.sqrt(sum((x - mean) ** 2 for x in lengths) / (len(lengths) - 1))
+            cv = sd / mean if mean else 0.0
+            band = sum(8 <= x <= 20 for x in lengths) / len(lengths)
+            rhythm_part = max(0.0, min(1.0, (0.6 - cv) / 0.4))
+            if band >= 0.85 and len(lengths) >= 5:
+                rhythm_part = max(rhythm_part, 0.7)
         firsts = Counter(WORD_RE.findall(s)[0].lower() for s in sents if WORD_RE.findall(s))
         opener_part = min(1.0, max(0.0, (firsts.most_common(1)[0][1] / len(sents) - 0.2) / 0.3))
-    else:
-        cv, rhythm_part, opener_part = None, None, 0.0
 
     mattr = _mattr(words)
     diversity_part = 0.6 if 0.68 <= mattr <= 0.78 else 0.15
@@ -449,6 +600,11 @@ def score(text):
     return result
 
 
+# The Part 1 hard rules run from the top of PATTERNS to "chatbot residue".
+HARD_RULES = [label for label, _, _ in PATTERNS[:[p[0] for p in PATTERNS].index("chatbot residue") + 1]]
+NOT_A_DETECTOR = "titus-humanizer is a humanizer skill. It isn't an AI detector."
+
+
 def _score_line(r):
     if r["score"] is None:
         return f"not scored ({r['words']} words, needs at least {MIN_WORDS})"
@@ -459,24 +615,41 @@ def _pattern_line(r, limit=6):
     if not r["patterns"]:
         return "none"
     items = sorted(r["patterns"], key=lambda h: -h[1])[:limit]
-    return ", ".join(f"{label} x{count}" for label, count, _ in items)
+    return ", ".join(f"{_shown(label)} x{count}" for label, count, _ in items)
+
+
+def _hard_rule_line(r):
+    left = [f"{label} x{count}" for label, count, _ in r["patterns"] if label in HARD_RULES]
+    return f"Hard-rule patterns left: {', '.join(left) if left else 'none'}"
+
+
+def _rhythm_line(r):
+    if r["rhythm"] is None:
+        return "skipped (list or slide layout)"
+    return "passed" if not r["rhythm"] else _join(r["rhythm"])
 
 
 def report(original, rewrite):
     clean_orig, found_orig = clean(original)
     clean_new, found_new = clean(rewrite)
     before, after = score(clean_orig), score(clean_new)
+    share = kept_share(_strip_code(clean_orig), _strip_code(clean_new))
     lines = [
-        f"AI-pattern score: {_score_line(before)} before, {_score_line(after)} after",
+        f"AI-habit score: {_score_line(before)} before, {_score_line(after)} after",
         f"Patterns before: {_pattern_line(before)}",
         f"Patterns left after: {_pattern_line(after)}",
-        f"Hidden characters removed: {describe_found(found_orig)}",
+        _hard_rule_line(after),
+        f"Rhythm check on the rewrite: {_rhythm_line(after)}",
     ]
+    if share is not None:
+        lines.append(f"Words kept from the original: {round(share * 100)}%")
+    lines.append(f"Hidden characters removed: {describe_found(found_orig)}")
     lines += _kept_line(clean_orig, clean_new)
     if found_new:
         lines.append(f"Hidden characters removed from the rewrite: {describe_found(found_new)}")
     if before.get("dampened") or after.get("dampened"):
         lines.append("Note: the text is short, so the script dampened the score and it is less reliable.")
+    lines.append(NOT_A_DETECTOR)
     return "\n".join(lines), clean_new
 
 
@@ -484,27 +657,41 @@ def _read(path):
     return sys.stdin.read() if path == "-" else open(path, encoding="utf-8").read()
 
 
-if __name__ == "__main__":
-    if len(sys.argv) < 3 or sys.argv[1] not in ("clean", "score", "report"):
+def main(argv):
+    if len(argv) < 3 or argv[1] not in ("clean", "score", "report"):
         sys.exit(__doc__)
-    cmd = sys.argv[1]
+    cmd = argv[1]
     if cmd == "clean":
-        cleaned, found = clean(_read(sys.argv[2]))
+        cleaned, found = clean(_read(argv[2]))
         sys.stdout.write(cleaned)
         sys.stderr.write(f"Hidden characters removed: {describe_found(found)}\n")
     elif cmd == "score":
-        cleaned, found = clean(_read(sys.argv[2]))
+        cleaned, found = clean(_read(argv[2]))
         r = score(cleaned)
-        print(f"AI-pattern score: {_score_line(r)}")
+        print(f"AI-habit score: {_score_line(r)}")
         print(f"Words: {r['words']}, sentences: {r['sentences']}")
         if r["score"] is not None:
             print(f"Pattern density: {r['density']} per 100 words, sentence-length variation: {r['sentence_cv']}, word variety: {r['mattr']}")
         for label, count, sample in sorted(r["patterns"], key=lambda h: -h[1]):
-            print(f"  {label} x{count}, e.g. \"{sample[:60]}\"")
+            print(f"  {_shown(label)} x{count}, e.g. \"{sample[:60]}\"")
+        print(_hard_rule_line(r))
+        print(f"Rhythm check: {_rhythm_line(r)}")
         print(f"Hidden characters found: {describe_found(found)}")
         skipped = _skipped_line(cleaned)
         if skipped:
             print(skipped)
+        print(NOT_A_DETECTOR)
     else:
-        text, _ = report(_read(sys.argv[2]), _read(sys.argv[3]))
+        text, _ = report(_read(argv[2]), _read(argv[3]))
         print(text)
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv)
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # The reader stopped early, as "| head" does. Point stdout at devnull so Python's own
+        # flush at exit doesn't raise a second error.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        sys.exit(1)

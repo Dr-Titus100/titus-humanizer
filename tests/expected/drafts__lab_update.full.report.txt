@@ -1,0 +1,11 @@
+# before: tests/fixtures/drafts/lab_update.txt
+# after:  tests/fixtures/drafts/lab_update_full.txt
+
+AI-habit score: 0.30 (low) before, 0.03 (low) after
+Patterns before: bureaucratic filler x1, AI vocabulary (check in context) x1, sentence-initial connector x1
+Patterns left after: none
+Hard-rule patterns left: none
+Rhythm check on the rewrite: passed
+Words kept from the original: 66%
+Hidden characters removed: none
+titus-humanizer is a humanizer skill. It isn't an AI detector.
