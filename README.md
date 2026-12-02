@@ -78,6 +78,8 @@ Once it's installed, ask in plain words. The skill loads when the request fits.
 | "Give me feedback only" | Each problem quoted with its location, plus a question that helps you fix it yourself. No replacement wording |
 | "Here's my revised draft" after a review | Old and new scores, plus which problems the revision fixed, which remain and which are new |
 | "Keep it short and simple" or "Use small words" | Short sentences and everyday words, with every fact kept. It suits readability and may not suit formal writing. The style applies to that request. Say "keep it simple from now on" to keep it on until you ask for the usual style again |
+| "Check word rarity" or "Run the rarity check" | The share of words outside the 5,000 most common English words, before and after, and the less common words the rewrite dropped, so the skill can put your own words back. A check on its own reports and changes nothing. It applies to that request. Say "run the rarity check every time" to keep it on |
+| "Use less common words" or "Boost the rare words" | A pass over the whole text that swaps vague common words for exact, rarer synonyms when the rare-word share is under 8%, aiming for about 10%. It keeps the meaning and register, never uses AI vocabulary such as "delve" or "leverage" and lists each change so you can undo it. It applies to that request unless you ask to keep it on |
 | "Do a deeper rewrite of this story" | A rewrite that may also reorder or trim scenes, using only material already in the draft |
 
 ## Installation
@@ -131,7 +133,7 @@ OpenAI's guide is [Build skills](https://developers.openai.com/codex/build-skill
 If your plan doesn't support skills, build a Custom GPT:
 
 1. Paste the contents of [chatgpt/gpt-instructions.md](chatgpt/gpt-instructions.md) into the Instructions field. It fits within the 8,000-character limit.
-2. Upload [SKILL.md](skills/titus-humanizer/SKILL.md) and [titus_tools.py](skills/titus-humanizer/scripts/titus_tools.py) as Knowledge files.
+2. Upload [SKILL.md](skills/titus-humanizer/SKILL.md), [titus_tools.py](skills/titus-humanizer/scripts/titus_tools.py) and [common_words.txt](skills/titus-humanizer/scripts/common_words.txt) as Knowledge files. The last one is the word list for the rarity check.
 3. Turn on Code Interpreter under Capabilities, so the GPT can run the cleanup and the score.
 
 For Gemini, Copilot or another assistant, paste the contents of `SKILL.md` at the start of a chat or into the assistant's custom instructions. Without a way to run Python, the assistant applies the rules by hand and reports the score as not available.
@@ -142,7 +144,8 @@ For Gemini, Copilot or another assistant, paste the contents of `SKILL.md` at th
 titus-humanizer/
 ├── skills/titus-humanizer/
 │   ├── SKILL.md                      the rules and workflow
-│   └── scripts/titus_tools.py        hidden-character cleanup and the AI-habit score
+│   ├── scripts/titus_tools.py        hidden-character cleanup, the AI-habit score and the rarity check
+│   └── scripts/common_words.txt      the 5,000 most common English words, for the rarity check
 ├── .claude-plugin/                   Claude Code plugin and marketplace files
 ├── chatgpt/gpt-instructions.md       short instructions for a Custom GPT
 ├── tests/                            checks for the script, with resume and prose examples
@@ -162,6 +165,8 @@ The rules draw on three sources.
 - Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), which WikiProject AI Cleanup maintains. The skill paraphrases its patterns and copies no text from it.
 - Russell, Rajendhran, Pham, Iyyer and Wieting, [StoryScope: Investigating idiosyncrasies in AI fiction](https://arxiv.org/abs/2604.03136) (COLM 2026). The study compared 10,272 human-written stories with stories that five models wrote from the same prompts, and it supplies the story-level patterns and the percentages quoted in Part 6 of the skill.
 
+The word list for the rarity check, `scripts/common_words.txt`, comes from [wordfreq](https://github.com/rspeer/wordfreq) by Robyn Speer. It is shared under the [Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/) license, and it is the only file in this repository under that license. wordfreq's sources include Google Books Ngrams, Wikipedia, OpenSubtitles and the SUBTLEX word lists by Marc Brysbaert and colleagues. The file's header lists them in full.
+
 ## Contributing
 
 Issues and pull requests are welcome. Make every change on the `dev` branch, and open pull requests against `dev`. Changes go to `main` only after the tests pass on `dev`. A useful report includes a before-and-after pair: a draft, the skill's output, and what you expected instead. A new rule fits best when it comes with an example of the pattern and its plainer version.
@@ -176,4 +181,4 @@ When a change moves a score or a pattern count, the tests print a diff of the ol
 
 ## License
 
-[MIT](LICENSE), © 2026 Titus Nyarko Nde.
+[MIT](LICENSE), © 2026 Titus Nyarko Nde. The word list in `skills/titus-humanizer/scripts/common_words.txt` is the exception. It keeps its Creative Commons Attribution-ShareAlike 4.0 license (see Sources).

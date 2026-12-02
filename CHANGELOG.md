@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- A new Word rarity mode runs when the user asks for a word-rarity check, for that request only unless the user asks to keep it on. The new `rarity` command reports the share of words outside the 5,000 most common English words, for one text or before and after a rewrite. It lists the less common words the rewrite dropped and added, and it lists Part 4 words separately as dropped on purpose. The skill puts back the writer's own words where they were exact and clear. It never adds rarer synonyms, new words or typos to raise the share. The check skips quoted text, code, links, paths, numbers and names, and it doesn't change the AI-habit score.
+- The word list, `scripts/common_words.txt`, comes from wordfreq 3.1.1 by Robyn Speer and keeps its Creative Commons Attribution-ShareAlike 4.0 license. The README credits it, and the ChatGPT setup now uploads it as a third knowledge file.
+- A rarity check on its own reports and changes nothing. The skill edits the text only when the user also asks for an edit.
+- A new Rare-word boost mode runs when the user asks for less common words, for that request only unless the user asks to keep it on. When a text of 100 words or more has a rare-word share under 8%, it makes one pass over the whole text and swaps vague common words for exact, less common ones, aiming for about 10% and stopping by 12%. It keeps the meaning and register, changes at most one word per sentence, never uses Part 4 words and lists each change. The `rarity` command prints "Low for Rare-word boost mode" when a text is under the threshold.
+- New tests in `tests/test_rarity.py` cover the list, what the check counts and skips, and the command's output.
 - The skill edits lightly by default. It keeps each sentence that follows the rules, along with the writer's word choices, order and paragraphs, and changes only the wording that breaks a rule. A full rewrite happens when the user asks for one or says a model wrote the draft. The report says which kind of edit it made.
 - After the report, the skill asks two or three questions about details only the writer knows and folds the answers into the next pass.
 - A new Feedback mode quotes each problem and asks a question the writer can answer, with no replacement wording, for writers who want to revise the text themselves.

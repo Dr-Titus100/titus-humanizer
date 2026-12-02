@@ -1,6 +1,6 @@
 ---
 name: "titus-humanizer"
-description: "Rewrites text so it reads like a careful, plain-spoken person wrote it, removing AI-writing patterns at the word, sentence and story level while keeping every fact. Cleans hidden characters, gives an AI-habit score from 0 to 1 before and after, and reviews drafts on request. Also writes in a short, simple style with small words when asked. Use when the user asks to humanize, polish, rewrite, de-slop or check writing for AI patterns, including emails, reports, slides, resumes, essays and stories."
+description: "Rewrites text so it reads like a careful, plain-spoken person wrote it, removing AI-writing patterns at the word, sentence and story level while keeping every fact. Cleans hidden characters, gives an AI-habit score from 0 to 1 before and after, and reviews drafts on request. Also writes in a short, simple style with small words, and runs a word-rarity check, when asked. Use when the user asks to humanize, polish, rewrite, de-slop or check writing for AI patterns, including emails, reports, slides, resumes, essays and stories."
 ---
 
 # titus-humanizer
@@ -16,6 +16,8 @@ This skill makes writing read like a careful, plain-spoken person wrote it. The 
 - **The user asks "does this sound AI?", "find the slop", or wants a review:** use Review mode (near the end of this file).
 - **The user wants to revise it themselves** ("feedback only", "don't rewrite it", "just tell me what to fix"): use Feedback mode (after Review mode).
 - **The user asks for short, simple wording** ("keep it simple", "use small words", "the short version"): use Short and simple mode (after Review mode) for that request. It stays on for later requests only when the user asks for that.
+- **The user asks for a word-rarity check** ("check word rarity", "run the rarity check", "did my rare words survive?"): use Word rarity mode (after Short and simple mode) for that request. It stays on for later requests only when the user asks for that.
+- **The user asks for rarer or less common words** ("boost the rare words", "use less common words", "make the vocabulary richer"): use Rare-word boost mode (after Word rarity mode) for that request. It stays on for later requests only when the user asks for that.
 - **Keep the substance.** Every fact, number, name, date, citation, technical term and real qualification survives. Never invent sources, figures or specifics to make vague text concrete. If a sentence can't be made specific without information you don't have, write the plainest honest version. Numbers, dates, file names, paths, links, error messages and names from code keep their exact form. In notes mode you can also say what detail would help.
 - **Leave quoted text as it is.** Words inside quotation marks, block quotes (lines that start with >), epigraphs and quoted titles stay exactly as written, with their own wording, spelling and punctuation, even when they break a rule in this file. This holds whoever wrote them: a source, a colleague, a customer or the writer. It covers quoted messages, emails and feedback, and the dialogue in a story. Rewrite only the text around a quote, and keep each quote where it was, with its attribution. If a quote has a problem (a typo, a line of dialogue that reads like a debate), point it out in notes or review mode and change it only if the user asks. The hidden-character cleanup in Part 0 still runs inside quotes, because those characters aren't part of the quoted words.
 - **Match the register and the person.** A casual text stays casual, a formal letter stays formal. Keep the writer's point of view (first person stays first person) and their spelling variety. Keep the writer's order of ideas, paragraph breaks and rough length. Cutting padding can make the text shorter, and the edit never adds padding.
@@ -373,6 +375,55 @@ The usual style keeps the writer's words unless they're inflated or unclear, dro
 **Request:** "Explain a Git branch in small words."
 **Short answer:** "A branch is a copy of the code you can change. Main stays safe. When the work is done, merge it back."
 
+## Word rarity mode
+
+Use this when the user asks for a word-rarity check. It applies to the request where they asked for it, and the next request goes back to the default behavior. When the user asks for it to stay on ("run the rarity check every time"), run it with every rewrite until they asks to stop.
+
+**What it measures.** The `rarity` command counts the words that fall outside a list of the 5,000 most common English words (`scripts/common_words.txt`) and reports their share. It skips quoted text, code, links, file paths, numbers and names. Plain, common wording lowers the share, and a writer's exact or technical words raise it.
+
+**A check on its own changes nothing.** When the user pastes text and asks only for a word-rarity check, run `python3 titus_tools.py rarity FILE` on that text and give its lines. Don't edit the text, and don't add the Part 7 report. Edit only when they also asks for an edit, or for Rare-word boost mode.
+
+**How to run it.** Run `python3 titus_tools.py rarity original.txt rewrite.txt` after the Part 7 report. For a text with no rewrite, run `python3 titus_tools.py rarity FILE`. Add its lines under the Part 7 report.
+
+> Rare-word share: 16% before, 12% after (words outside the 5,000 most common English words)
+> Rare words the rewrite dropped: fieldwork, preliminary, retained
+> Dropped on purpose (Part 4 words): testament, additionally, underscores, pivotal
+> Rare words the rewrite added: none
+
+**How to read it.** There is no normal range. The share depends on the topic and the genre, so a technical report sits well above a casual email. Compare the rewrite only with its own original. A lower share after the rewrite means the wording got more common and more predictable.
+
+**What to do with it**
+- Go through "Rare words the rewrite dropped". Put each one back where it was exact and clear in the writer's sentence, unless it was part of a pattern this skill removes (the body sensations in Part 6, for example). Then run the check again.
+- Leave the words under "Dropped on purpose" out. They're Part 4 words.
+- Raise the share only with the writer's own words. Never swap in a rarer synonym, never add a word the writer didn't use, and never add typos or odd spellings to move the number.
+- In Short and simple mode the share drops by design, because that mode picks everyday words. Say so in one line when both modes are on.
+
+**What it isn't.** The share describes word choice. It isn't part of the AI-habit score, and it isn't a detector result. titus-humanizer is a humanizer skill. It isn't an AI detector.
+
+## Rare-word boost mode
+
+Use this when the user asks for rarer or less common words. It applies to the request where they asked for it, and the next request goes back to the default behavior. When the user asks for it to stay on, use it for every rewrite until they asks to stop. Unlike Word rarity mode, this mode makes a new pass over the whole text and may add less common words the writer didn't use.
+
+**When the share counts as low.** The `rarity` command prints "Low for Rare-word boost mode" when a text of 100 words or more has under 8% of its words outside the 5,000 most common English words. In the plain human writing in this skill's tests, the share ran from about 2% to 14%, so 8% marks the plain end of that range. Under 100 words the share swings too much to act on, so the mode leaves short texts alone and says so.
+
+**Steps**
+1. Do the edit the user asked for, or take the text as it is if they asked only for the boost. Then run `python3 titus_tools.py rarity original.txt rewrite.txt` (or `rarity FILE` for unedited text).
+2. If the share isn't low, say so in one line and change nothing.
+3. If it's low, go through the whole text once. Where a common word is vague, swap in a rarer synonym that says the same thing more exactly ("stopped" becomes "halted" when the work stopped for good, "said" becomes "conceded" when the speaker gave in). Where a sentence implies something it doesn't say, a precise word can make it explicit. Aim for about 10%, and stop by 12%.
+4. Run `rarity` and the Part 7 report again. The AI-habit score must not go up a tier, and no hard-rule pattern may appear. Undo any swap that adds a pattern.
+5. Under the report, add the before and after shares and one line listing each change, such as "Changed: stopped to halted, said to conceded", so the user can undo any of them.
+
+**Limits**
+- Keep the meaning exact. A new word may only name what the text already says or implies. Never add a fact, an event, a feeling or an opinion.
+- Pick rarer synonyms from outside the Part 4 list. Never use its AI vocabulary (delve, leverage, pivotal, robust, seamless and the rest) or the inflated swaps (utilize, facilitate, commence). They're AI tells, so they would raise the AI-habit score.
+- Keep the register. A casual note doesn't gain formal words, and a technical text keeps its terms.
+- Change at most one word per sentence, and spread the changes out.
+- Leave quoted text, code, names, numbers and technical terms alone.
+- Never add typos, odd spellings or made-up words.
+- This mode works against Short and simple mode. If both are on, say so and ask which one they wants.
+
+**What it isn't.** A higher share only means less common wording. It doesn't make text better or more human, and it isn't a detector result. In this skill's tests, AI drafts often had a higher share than plain human writing, because the Part 4 words are rare words too. titus-humanizer is a humanizer skill. It isn't an AI detector.
+
 ## Worked examples
 
 **Before (light edit):** "I think the new rota mostly works. The handover at 6 is still messy, and honestly nobody reads the shared log. In order to fix this, we should leverage the existing Slack channel to facilitate a seamless handover."
@@ -406,4 +457,4 @@ The usual style keeps the writer's words unless they're inflated or unclear, dro
 
 ## Script
 
-`scripts/titus_tools.py`, in this skill's folder, has three commands: `clean`, `score` and `report`. It uses only the Python standard library, so it runs anywhere Claude or ChatGPT can run Python. If the file is missing, ask the user to install the full skill folder from https://github.com/Dr-Titus100/titus-humanizer.
+`scripts/titus_tools.py`, in this skill's folder, has four commands: `clean`, `score`, `report` and `rarity`. The `rarity` command reads the word list in `scripts/common_words.txt`, which comes from wordfreq by Robyn Speer and is shared under the Creative Commons Attribution-ShareAlike 4.0 license. It uses only the Python standard library, so it runs anywhere Claude or ChatGPT can run Python. If the file is missing, ask the user to install the full skill folder from https://github.com/Dr-Titus100/titus-humanizer.
