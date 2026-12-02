@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.4.0 (2026-12-01)
 
 - A new Word rarity mode runs when the user asks for a word-rarity check, for that request only unless the user asks to keep it on. The new `rarity` command reports the share of words outside the 5,000 most common English words, for one text or before and after a rewrite. It lists the less common words the rewrite dropped and added, and it lists Part 4 words separately as dropped on purpose. The skill puts back the writer's own words where they were exact and clear. It never adds rarer synonyms, new words or typos to raise the share. The check skips quoted text, code, links, paths, numbers and names, and it doesn't change the AI-habit score.
 - The word list, `scripts/common_words.txt`, comes from wordfreq 3.1.1 by Robyn Speer and keeps its Creative Commons Attribution-ShareAlike 4.0 license. The README credits it, and the ChatGPT setup now uploads it as a third knowledge file.
