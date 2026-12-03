@@ -6,13 +6,16 @@ Usage:
   python3 titus_tools.py report ORIGINAL REWRITE        (before/after report)
   python3 titus_tools.py rarity INPUT [REWRITE]         (word-rarity check, needs common_words.txt)
   python3 titus_tools.py length INPUT [TARGET UNIT] [--max] [--words-per-page N]
+INPUT can be .txt, .md, .tex, .docx (or .doc, .odt, .rtf with LibreOffice) or .pdf. For a page
+target, Word, LaTeX and PDF files use their real page count when a tool here can lay them out.
                                                         (length check, UNIT is chars, chars-no-spaces,
                                                          words or pages)
 
 Standard library only. The score counts the writing habits this skill edits out.
 titus-humanizer is a humanizer skill. It isn't an AI detector.
 """
-import difflib, math, os, re, sys, unicodedata
+import difflib, math, os, re, shutil, subprocess, sys, tempfile, unicodedata, zipfile, zlib
+import xml.etree.ElementTree as ET
 from collections import Counter
 
 # ---------------------------------------------------------------- cleanup
@@ -722,6 +725,263 @@ def rarity_report(original, rewrite=None, common=None):
     return "\n".join(lines)
 
 
+# ---------------------------------------------------------------- documents
+
+# Every command takes plain text, Markdown, LaTeX, Word or PDF files. Word and PDF text is extracted,
+# and LaTeX is scored on its body without the preamble or comments. Page counts come from the
+# document itself where a tool can lay it out: LibreOffice for Word, a LaTeX compiler for .tex,
+# and the file for a PDF. Everything below works with the standard library alone and uses
+# pypdf, pdfinfo, pdftotext, LibreOffice or LaTeX only when they are installed.
+WORD_EXTS = {".docx", ".doc", ".odt", ".rtf"}
+W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+TOOL_TIMEOUT = 180
+
+
+def _pypdf():
+    try:
+        import pypdf
+        return pypdf
+    except ImportError:
+        return None
+
+
+def _run(cmd, cwd=None):
+    try:
+        return subprocess.run(cmd, cwd=cwd, capture_output=True, timeout=TOOL_TIMEOUT)
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def _soffice():
+    return shutil.which("soffice") or shutil.which("libreoffice")
+
+
+def _convert_with_libreoffice(path, fmt, outdir):
+    """Convert a document with LibreOffice and return the new file's path, or None."""
+    office = _soffice()
+    if not office:
+        return None
+    _run([office, "--headless", "--convert-to", fmt, "--outdir", outdir, os.path.abspath(path)])
+    out = os.path.join(outdir, os.path.splitext(os.path.basename(path))[0] + "." + fmt.split(":")[0])
+    return out if os.path.exists(out) else None
+
+
+def docx_text(path):
+    """The text of a .docx file, one line per paragraph, from its XML."""
+    with zipfile.ZipFile(path) as z:
+        root = ET.fromstring(z.read("word/document.xml"))
+    lines = []
+    for para in root.iter(W_NS + "p"):
+        parts = []
+        for el in para.iter():
+            if el.tag == W_NS + "t":
+                parts.append(el.text or "")
+            elif el.tag == W_NS + "tab":
+                parts.append("\t")
+            elif el.tag in (W_NS + "br", W_NS + "cr"):
+                parts.append("\n")
+        lines.append("".join(parts))
+    return "\n".join(lines)
+
+
+PDF_ESCAPES = {b"n": b"\n", b"t": b"\t", b"r": b"", b"b": b"", b"f": b""}
+
+
+def _pdf_literal(block, i):
+    """Read the literal string that opens at block[i], with nested brackets and escapes. Returns (text, end)."""
+    depth, j, buf = 1, i + 1, bytearray()
+    while j < len(block):
+        ch = block[j:j + 1]
+        if ch == b"\\":
+            octal = re.match(rb"[0-7]{1,3}", block[j + 1:j + 4])
+            if octal:
+                buf.append(int(octal.group(0), 8) & 0xFF)
+                j += 1 + octal.end()
+                continue
+            buf += PDF_ESCAPES.get(block[j + 1:j + 2], block[j + 1:j + 2])
+            j += 2
+            continue
+        depth += {b"(": 1, b")": -1}.get(ch, 0)
+        if not depth:
+            break
+        buf += ch
+        j += 1
+    return buf.decode("latin-1"), j + 1
+
+
+def _pdf_text_block(block):
+    """Lines of text from one BT ... ET block: the strings shown with Tj, TJ, ' and "."""
+    lines, line, pending, i = [], [], [], 0
+    while i < len(block):
+        if block[i:i + 1] == b"(":
+            text, i = _pdf_literal(block, i)
+            pending.append(text)
+            continue
+        op = re.match(rb"[A-Za-z'\"*]+", block[i:])
+        if not op:
+            i += 1
+            continue
+        name = op.group(0)
+        if name in (b"'", b'"', b"T*", b"Td", b"TD", b"Tm") and line:
+            lines.append("".join(line))
+            line = []
+        if name in (b"Tj", b"TJ", b"'", b'"'):
+            line.append("".join(pending))
+        pending = []
+        i += op.end()
+    if line:
+        lines.append("".join(line))
+    return lines
+
+
+def _pdf_strings(data):
+    """Best-effort text from a PDF with the standard library. It reads plain and Flate-compressed
+    content streams and their literal strings. Fonts that store glyph numbers need pypdf or pdftotext."""
+    out = []
+    for m in re.finditer(rb"<<(.*?)>>\s*stream\r?\n(.*?)\r?\nendstream", data, re.S):
+        body = m.group(2)
+        if b"/FlateDecode" in m.group(1):
+            try:
+                body = zlib.decompress(body)
+            except zlib.error:
+                continue
+        for block in re.findall(rb"\bBT\b(.*?)\bET\b", body, re.S):
+            out += [line for line in _pdf_text_block(block) if line.strip()]
+    return "\n".join(out)
+
+
+def pdf_text(path):
+    pypdf = _pypdf()
+    if pypdf:
+        try:
+            return "\n".join(page.extract_text() or "" for page in pypdf.PdfReader(path).pages)
+        except Exception:
+            pass
+    tool = shutil.which("pdftotext")
+    if tool:
+        res = _run([tool, "-enc", "UTF-8", path, "-"])
+        if res and res.returncode == 0:
+            return res.stdout.decode("utf-8", "replace")
+    with open(path, "rb") as f:
+        return _pdf_strings(f.read())
+
+
+def pdf_pages(path):
+    """The number of pages in a PDF and how it was counted."""
+    pypdf = _pypdf()
+    if pypdf:
+        try:
+            return len(pypdf.PdfReader(path).pages), "counted in the PDF"
+        except Exception:
+            pass
+    tool = shutil.which("pdfinfo")
+    if tool:
+        res = _run([tool, path])
+        m = res and re.search(rb"^Pages:\s+(\d+)", res.stdout, re.M)
+        if m:
+            return int(m.group(1)), "counted in the PDF"
+    with open(path, "rb") as f:
+        pages = _pdf_tree_count(f.read())
+    return (pages, "counted in the PDF") if pages else (None, "")
+
+
+def _pdf_tree_count(data):
+    """The /Count of the current page tree, with the standard library. A later definition of an object
+    replaces an earlier one, as in a PDF saved with incremental updates. Returns None when the tree
+    can't be read, for example when its objects sit inside compressed object streams."""
+    objects = {}
+    for m in re.finditer(rb"(?<![0-9])(\d+)\s+\d+\s+obj\b(.*?)\bendobj", data, re.S):
+        objects[int(m.group(1))] = m.group(2)
+    roots = re.findall(rb"/Root\s+(\d+)\s+\d+\s+R", data)
+    catalog = objects.get(int(roots[-1])) if roots else None
+    ref = catalog and re.search(rb"/Pages\s+(\d+)\s+\d+\s+R", catalog)
+    tree = ref and objects.get(int(ref.group(1)))
+    count = tree and re.search(rb"/Count\s+(\d+)", tree)
+    return int(count.group(1)) if count else None
+
+
+def tex_body(text):
+    """A LaTeX file's prose: the document body with comments removed."""
+    m = re.search(r"\\begin\{document\}(.*?)(?:\\end\{document\}|\Z)", text, re.S)
+    body = m.group(1) if m else text
+    return re.sub(r"(?<!\\)%.*", "", body)
+
+
+def _tex_pages(path):
+    """Compile a .tex file in a temporary folder and count the PDF's pages."""
+    path = os.path.abspath(path)
+    name = os.path.splitext(os.path.basename(path))[0]
+    with tempfile.TemporaryDirectory() as out:
+        if shutil.which("latexmk"):
+            _run(["latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error", f"-outdir={out}", path],
+                 cwd=os.path.dirname(path))
+        else:
+            engine = next((e for e in ("pdflatex", "xelatex", "lualatex") if shutil.which(e)), None)
+            if not engine:
+                return None, ""
+            for _ in range(2):
+                _run([engine, "-interaction=nonstopmode", "-halt-on-error", f"-output-directory={out}", path],
+                     cwd=os.path.dirname(path))
+        pdf = os.path.join(out, name + ".pdf")
+        if not os.path.exists(pdf):
+            return None, ""
+        pages, _ = pdf_pages(pdf)
+        return pages, "compiled with LaTeX"
+
+
+def _word_saved_pages(path):
+    try:
+        with zipfile.ZipFile(path) as z:
+            m = re.search(rb"<Pages>(\d+)</Pages>", z.read("docProps/app.xml"))
+    except (KeyError, zipfile.BadZipFile, OSError):
+        return None
+    return int(m.group(1)) if m else None
+
+
+def count_pages(path):
+    """The real page count of a document, and how it was found. (None, "") when it can't be found here."""
+    ext = os.path.splitext(path)[1].lower()
+    if ext == ".pdf":
+        return pdf_pages(path)
+    if ext == ".tex":
+        return _tex_pages(path)
+    if ext in WORD_EXTS:
+        with tempfile.TemporaryDirectory() as out:
+            pdf = _convert_with_libreoffice(path, "pdf", out)
+            if pdf:
+                pages, _ = pdf_pages(pdf)
+                if pages:
+                    return pages, "laid out with LibreOffice"
+        saved = _word_saved_pages(path) if ext == ".docx" else None
+        if saved:
+            return saved, "as Word last saved it, which may be out of date after edits"
+    return None, ""
+
+
+def read_document(path):
+    """The text of any file the skill takes. "-" reads standard input."""
+    if path == "-":
+        return sys.stdin.read()
+    ext = os.path.splitext(path)[1].lower()
+    if ext == ".docx":
+        return docx_text(path)
+    if ext in WORD_EXTS:
+        with tempfile.TemporaryDirectory() as out:
+            docx = _convert_with_libreoffice(path, "docx", out)
+            if not docx:
+                raise ValueError(f"Reading a {ext} file needs LibreOffice. Save it as .docx and try again.")
+            return docx_text(docx)
+    if ext == ".pdf":
+        text = pdf_text(path)
+        if not text.strip():
+            raise ValueError("No text could be read from this PDF here. If it is a scan, paste the text. "
+                             "Otherwise install pypdf (pip install pypdf) or pdftotext and try again.")
+        return text
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    return tex_body(text) if ext == ".tex" else text
+
+
 # ---------------------------------------------------------------- length
 
 # A full page of single-spaced 12-point text with 1-inch margins holds about 500 words.
@@ -755,21 +1015,31 @@ def target_range(unit, target, at_most=False, words_per_page=WORDS_PER_PAGE):
     return (0 if at_most else int(target)), int(target)
 
 
+def _unit_name(unit, n):
+    name = LENGTH_UNITS[unit]
+    return name.replace("characters", "character").replace("words", "word").replace("pages", "page") if n == 1 else name
+
+
 def _num(n):
     return f"{int(n):,}" if float(n).is_integer() else f"{n:,.1f}"
 
 
-def length_report(text, unit=None, target=None, at_most=False, words_per_page=WORDS_PER_PAGE):
+def length_report(text, unit=None, target=None, at_most=False, words_per_page=WORDS_PER_PAGE, pages=None, how=""):
+    """Check a text against a target. With pages (a document's real page count), a page target uses it."""
     m = measure(text, words_per_page)
     lines = [f"Length: {m['words']:,} words, {m['chars']:,} characters with spaces, "
              f"{m['chars-no-spaces']:,} without spaces, about {m['pages']:.1f} pages "
              f"at {words_per_page} words per page"]
+    if pages:
+        lines.append(f"Pages in the document: {pages} ({how}), about {round(m['words'] / pages):,} words per page")
     if unit is None:
         return "\n".join(lines)
+    if unit == "pages" and pages:
+        return "\n".join(lines + [_real_page_line(pages, target, at_most, m["words"])])
     lo, hi = target_range(unit, target, at_most, words_per_page)
     count_unit = "words" if unit == "pages" else unit
     have, name = m[count_unit], LENGTH_UNITS[count_unit]
-    goal = f"{'at most' if at_most else 'exactly'} {_num(target)} {LENGTH_UNITS[unit]}"
+    goal = f"{'at most' if at_most else 'exactly'} {_num(target)} {_unit_name(unit, target)}"
     if unit == "pages":
         goal += f" at {words_per_page} words per page, which is " + (
             f"{hi:,} words or fewer" if at_most else f"{lo:,} to {hi:,} words")
@@ -783,9 +1053,21 @@ def length_report(text, unit=None, target=None, at_most=False, words_per_page=WO
         lines.append(f"Line breaks count as one character each. Microsoft Word leaves paragraph breaks out, "
                      f"so it may show up to {m['line_breaks']:,} fewer characters with spaces.")
     if unit == "pages":
-        lines.append("Pages are an estimate. Check the page count in your own editor, "
+        lines.append("Pages are an estimate from the word count. Check the page count in your own editor, "
                      "since font, spacing and margins change it.")
     return "\n".join(lines)
+
+
+def _real_page_line(pages, target, at_most, words):
+    goal = f"{'at most' if at_most else 'exactly'} {_num(target)} {_unit_name('pages', target)}, counted in the document"
+    limit = math.floor(target) if at_most else math.ceil(target)
+    if (pages <= limit) if at_most else (pages == limit):
+        return f"Target: {goal}. Target met with {pages} {_unit_name('pages', pages)}."
+    per_page = words / pages
+    if pages > limit:
+        return (f"Target: {goal}. Now {pages} {_unit_name('pages', pages)}, so cut {pages - limit} "
+                f"(about {round((pages - limit) * per_page):,} words at this document's density).")
+    return f"Target: {goal}. Now {pages} {_unit_name('pages', pages)}, so add {limit - pages} (about {round((limit - pages) * per_page):,} words)."
 
 
 def parse_length_args(args):
@@ -865,7 +1147,10 @@ def report(original, rewrite):
 
 
 def _read(path):
-    return sys.stdin.read() if path == "-" else open(path, encoding="utf-8").read()
+    try:
+        return read_document(path)
+    except (ValueError, KeyError, zipfile.BadZipFile, ET.ParseError) as e:
+        sys.exit(f"Can't read {path}: {e}")
 
 
 def main(argv):
@@ -904,7 +1189,14 @@ def main(argv):
             unit, target, at_most, wpp = parse_length_args(argv[3:])
         except ValueError as e:
             sys.exit(str(e))
-        print(length_report(_read(argv[2]), unit, target, at_most, wpp))
+        pages, how = (None, "")
+        if argv[2] != "-" and os.path.splitext(argv[2])[1].lower() in WORD_EXTS | {".pdf", ".tex"}:
+            pages, how = count_pages(argv[2])
+        print(length_report(_read(argv[2]), unit, target, at_most, wpp, pages, how))
+        ext = os.path.splitext(argv[2])[1].lower()
+        if not pages and unit == "pages" and ext in WORD_EXTS | {".tex"}:
+            tool = "a LaTeX compiler" if ext == ".tex" else "LibreOffice"
+            print(f"The real page count needs {tool}, which isn't installed here, so the target uses the estimate.")
     else:
         text, _ = report(_read(argv[2]), _read(argv[3]))
         print(text)

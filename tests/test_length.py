@@ -61,7 +61,7 @@ class Targets(unittest.TestCase):
         out = tools.length_report("word " * 980, "pages", 2)
         self.assertIn("exactly 2 pages at 500 words per page, which is 975 to 1,000 words. Target met", out)
         self.assertIn("so add 475.", tools.length_report("word " * 9500, "pages", 20))
-        self.assertIn("Pages are an estimate.", out)
+        self.assertIn("Pages are an estimate from the word count.", out)
 
     def test_bad_arguments(self):
         for args in (["5", "parsecs"], ["500"], ["0", "words"], ["500", "words", "--words-per-page", "0"]):
