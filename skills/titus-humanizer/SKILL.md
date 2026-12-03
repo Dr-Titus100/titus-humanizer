@@ -476,7 +476,7 @@ Use this when the user asks for a set length, such as "make it exactly 500 chara
 
 When the user says "characters" without saying whether spaces count, count them with spaces, since most forms do, and say so. Leading and trailing blank lines don't count.
 
-**Exactly or at most.** "Exactly", "make it 500" and "cut it to 500" ask for an exact count, and the count must equal the target. "At most", "no more than", "up to", "under" and "a limit of" set a ceiling, and the count must not go over it. Under a ceiling, stay close to it and cut no more than the text needs. For pages, "exactly 2 pages" means the last page is at least 95% full, so at 500 words per page it means 950 to 1,000 words.
+**Exactly or at most.** "Exactly", "make it 500" and "cut it to 500" ask for an exact count, and the count must equal the target. "At most", "no more than", "up to", "under" and "a limit of" set a ceiling, and the count must not go over it. Under a ceiling, stay close to it and cut no more than the text needs. For pages, "exactly 2 pages" means every page before the last is full and the last one is at least 95% full, so at 500 words per page it means 975 to 1,000 words.
 
 **Steps**
 1. Run `python3 titus_tools.py length original.txt TARGET UNIT`, with UNIT as `chars`, `chars-no-spaces`, `words` or `pages`. Add `--max` for a ceiling and `--words-per-page 250` for double spacing. The command prints the counts and how many characters or words to cut or add.

@@ -39,7 +39,8 @@ class Targets(unittest.TestCase):
     def test_exact_and_ceiling_ranges(self):
         self.assertEqual(tools.target_range("chars", 500), (500, 500))
         self.assertEqual(tools.target_range("words", 1000, at_most=True), (0, 1000))
-        self.assertEqual(tools.target_range("pages", 2), (950, 1000))
+        self.assertEqual(tools.target_range("pages", 2), (975, 1000))
+        self.assertEqual(tools.target_range("pages", 20), (9975, 10000))
         self.assertEqual(tools.target_range("pages", 2, at_most=True, words_per_page=250), (0, 500))
 
     def test_report_says_how_many_to_cut_or_add(self):
@@ -57,8 +58,9 @@ class Targets(unittest.TestCase):
         self.assertNotIn("Microsoft Word", tools.length_report("A. B.", "chars", 5))
 
     def test_pages_note_and_range(self):
-        out = tools.length_report("word " * 960, "pages", 2)
-        self.assertIn("exactly 2 pages at 500 words per page, which is 950 to 1,000 words. Target met", out)
+        out = tools.length_report("word " * 980, "pages", 2)
+        self.assertIn("exactly 2 pages at 500 words per page, which is 975 to 1,000 words. Target met", out)
+        self.assertIn("so add 475.", tools.length_report("word " * 9500, "pages", 20))
         self.assertIn("Pages are an estimate.", out)
 
     def test_bad_arguments(self):

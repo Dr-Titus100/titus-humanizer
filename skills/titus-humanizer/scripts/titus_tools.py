@@ -750,7 +750,8 @@ def target_range(unit, target, at_most=False, words_per_page=WORDS_PER_PAGE):
     """The lowest and highest count that meets the target, in the unit the count uses."""
     if unit == "pages":
         top = int(target * words_per_page)
-        return (0 if at_most else math.ceil(top * EXACT_PAGE_SHARE)), top
+        # Every page before the last is full, and the last one is at least 95% full.
+        return (0 if at_most else top - int(words_per_page * (1 - EXACT_PAGE_SHARE))), top
     return (0 if at_most else int(target)), int(target)
 
 
