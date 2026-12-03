@@ -876,12 +876,23 @@ def pdf_pages(path):
         if m:
             return int(m.group(1)), "counted in the PDF"
     with open(path, "rb") as f:
-        data = f.read()
-    pages = len(re.findall(rb"/Type\s*/Page(?![a-zA-Z])", data))
-    if not pages:
-        counts = [int(c) for c in re.findall(rb"/Type\s*/Pages\b[^>]*?/Count\s+(\d+)", data, re.S)]
-        pages = max(counts, default=0)
+        pages = _pdf_tree_count(f.read())
     return (pages, "counted in the PDF") if pages else (None, "")
+
+
+def _pdf_tree_count(data):
+    """The /Count of the current page tree, with the standard library. A later definition of an object
+    replaces an earlier one, as in a PDF saved with incremental updates. Returns None when the tree
+    can't be read, for example when its objects sit inside compressed object streams."""
+    objects = {}
+    for m in re.finditer(rb"(?<![0-9])(\d+)\s+\d+\s+obj\b(.*?)\bendobj", data, re.S):
+        objects[int(m.group(1))] = m.group(2)
+    roots = re.findall(rb"/Root\s+(\d+)\s+\d+\s+R", data)
+    catalog = objects.get(int(roots[-1])) if roots else None
+    ref = catalog and re.search(rb"/Pages\s+(\d+)\s+\d+\s+R", catalog)
+    tree = ref and objects.get(int(ref.group(1)))
+    count = tree and re.search(rb"/Count\s+(\d+)", tree)
+    return int(count.group(1)) if count else None
 
 
 def tex_body(text):

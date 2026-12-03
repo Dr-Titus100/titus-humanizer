@@ -99,6 +99,20 @@ class Documents(unittest.TestCase):
         self.assertEqual(tools.read_document(self.path("a.pdf")),
                          "First page (one).\nSecond page.\nAnother line.")
 
+    def test_pdf_page_count_follows_the_current_page_tree(self):
+        path = self.path("a.pdf")
+        make_pdf(path, [["One."], ["Two."]])
+        with open(path, "ab") as f:
+            # An incremental update that drops the second page. Its old page object stays in the file.
+            f.write(b"2 0 obj\n<< /Type /Pages /Kids [5 0 R] /Count 1 >>\nendobj\n"
+                    b"trailer\n<< /Size 8 /Root 1 0 R >>\n%%EOF\n")
+        self.assertEqual(tools.count_pages(path), (1, "counted in the PDF"))
+
+    def test_pdf_page_count_unreadable_tree(self):
+        with open(self.path("a.pdf"), "wb") as f:
+            f.write(b"%PDF-1.5\n1 0 obj\n<< /Type /ObjStm /N 3 >>\nendobj\n%%EOF\n")
+        self.assertEqual(tools.count_pages(self.path("a.pdf")), (None, ""))
+
     def test_pdf_with_no_readable_text(self):
         make_pdf(self.path("a.pdf"), [[]])
         with self.assertRaises(ValueError) as e:
