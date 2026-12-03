@@ -113,6 +113,10 @@ class Documents(unittest.TestCase):
             f.write(b"%PDF-1.5\n1 0 obj\n<< /Type /ObjStm /N 3 >>\nendobj\n%%EOF\n")
         self.assertEqual(tools.count_pages(self.path("a.pdf")), (None, ""))
 
+    def test_pdf_string_escapes(self):
+        lines = tools._pdf_text_block(rb"(We sampled\040120 wells) Tj T* (a \(b\) c\\d\101\12) Tj")
+        self.assertEqual(lines, ["We sampled 120 wells", "a (b) c\\dA\n"])
+
     def test_pdf_with_no_readable_text(self):
         make_pdf(self.path("a.pdf"), [[]])
         with self.assertRaises(ValueError) as e:

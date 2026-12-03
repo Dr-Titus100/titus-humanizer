@@ -793,6 +793,11 @@ def _pdf_literal(block, i):
     while j < len(block):
         ch = block[j:j + 1]
         if ch == b"\\":
+            octal = re.match(rb"[0-7]{1,3}", block[j + 1:j + 4])
+            if octal:
+                buf.append(int(octal.group(0), 8) & 0xFF)
+                j += 1 + octal.end()
+                continue
             buf += PDF_ESCAPES.get(block[j + 1:j + 2], block[j + 1:j + 2])
             j += 2
             continue
