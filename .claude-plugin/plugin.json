@@ -1,6 +1,6 @@
 {
   "name": "titus-humanizer",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Rewrites text so it reads like a careful, plain-spoken person wrote it. Cleans hidden characters, scores AI-writing patterns before and after, and reviews drafts on request. Also writes in a short, simple style, checks or raises word rarity, paraphrases text and fits it to a set length, when asked.",
   "author": {
     "name": "Titus Nyarko Nde",

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.5.0 (2026-12-03)
 
 - A new Paraphrase mode restates a text in new words and a new order, the way paraphrasing tools such as QuillBot work, when the user asks for a paraphrase. It moves clauses and phrases, turns sentences around, swaps paired items, switches between verb and noun forms and between active and passive voice, splits and joins sentences and swaps in synonyms that keep the meaning. It keeps every fact, number, name and citation, adds no claims, follows the hard rules and avoids the Part 4 vocabulary that paraphrasing tools favor, such as "utilize" and "enhance". A paraphrase usually keeps 40% to 70% of the original's words in order, and the report's "Words kept from the original" line shows the figure.
 - A new Target length mode edits, rewrites or paraphrases a text to an exact length or under a ceiling, in characters with or without spaces, words or pages. Pages are estimated at 500 words per page, or 250 for double-spaced text. It cuts padding before facts, never invents content to reach a longer target and asks the user for details when the text falls short.
