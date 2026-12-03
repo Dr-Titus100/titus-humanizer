@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- A new Paraphrase mode restates a text in new words and a new order, the way paraphrasing tools such as QuillBot work, when the user asks for a paraphrase. It moves clauses and phrases, turns sentences around, swaps paired items, switches between verb and noun forms and between active and passive voice, splits and joins sentences and swaps in synonyms that keep the meaning. It keeps every fact, number, name and citation, adds no claims, follows the hard rules and avoids the Part 4 vocabulary that paraphrasing tools favor, such as "utilize" and "enhance". A paraphrase usually keeps 40% to 70% of the original's words in order, and the report's "Words kept from the original" line shows the figure.
+- A new Target length mode edits, rewrites or paraphrases a text to an exact length or under a ceiling, in characters with or without spaces, words or pages. Pages are estimated at 500 words per page, or 250 for double-spaced text. It cuts padding before facts, never invents content to reach a longer target and asks the user for details when the text falls short.
+- Script: a new `length` command counts characters with and without spaces, words and estimated pages. Given a target such as `500 chars`, `1000 words` or `2 pages`, with `--max` for a ceiling and `--words-per-page` for other layouts, it says whether the text meets it or how many characters or words to cut or add. It notes when Microsoft Word would show fewer characters because it leaves out paragraph breaks.
+- Both modes apply to the request where the user asked for them. The README, the ChatGPT instructions, the skill description and the plugin descriptions mention them, and SKILL.md has a worked example of each.
+- New tests in `tests/test_length.py` cover the counts, targets, ceilings and the command's output. A new paraphrase example in `tests/fixtures/paraphrase/` and a 300-character version in `tests/fixtures/length/` must keep every number, and the paraphrase must keep 40% to 75% of the words and add no pattern.
+
 ## v1.4.0 (2026-12-01)
 
 - A new Word rarity mode runs when the user asks for a word-rarity check, for that request only unless the user asks to keep it on. The new `rarity` command reports the share of words outside the 5,000 most common English words, for one text or before and after a rewrite. It lists the less common words the rewrite dropped and added, and it lists Part 4 words separately as dropped on purpose. The skill puts back the writer's own words where they were exact and clear. It never adds rarer synonyms, new words or typos to raise the share. The check skips quoted text, code, links, paths, numbers and names, and it doesn't change the AI-habit score.

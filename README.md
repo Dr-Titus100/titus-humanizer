@@ -1,6 +1,6 @@
 # titus-humanizer
 
-titus-humanizer is an editing skill for Claude and ChatGPT. It edits text so it reads like a careful, plain-spoken person wrote it, and it keeps every fact, number and name from the original. By default it edits lightly. It keeps each sentence that already works, along with your word choices, hedges and opinions, and changes only the wording that breaks a rule. Before editing, it strips hidden characters such as zero-width spaces. After editing, it gives the original and the new version an AI-habit score from 0 to 1, so you can see what changed. It can also review a draft and list each pattern it finds, with a plainer version of each line.
+titus-humanizer is an editing skill for Claude and ChatGPT. It edits text so it reads like a careful, plain-spoken person wrote it, and it keeps every fact, number and name from the original. By default it edits lightly. It keeps each sentence that already works, along with your word choices, hedges and opinions, and changes only the wording that breaks a rule. Before editing, it strips hidden characters such as zero-width spaces. After editing, it gives the original and the new version an AI-habit score from 0 to 1, so you can see what changed. It can also review a draft and list each pattern it finds, with a plainer version of each line, paraphrase a text, or fit it to an exact or maximum length in characters, words or pages.
 
 It works on emails, reports, slide decks, resumes, papers, cover letters, personal statements, blog posts and fiction.
 
@@ -80,6 +80,8 @@ Once it's installed, ask in plain words. The skill loads when the request fits.
 | "Keep it short and simple" or "Use small words" | Short sentences and everyday words, with every fact kept. It suits readability and may not suit formal writing. The style applies to that request. Say "keep it simple from now on" to keep it on until you ask for the usual style again |
 | "Check word rarity" or "Run the rarity check" | The share of words outside the 5,000 most common English words, before and after, and the less common words the rewrite dropped, so the skill can put your own words back. A check on its own reports and changes nothing. It applies to that request. Say "run the rarity check every time" to keep it on |
 | "Use less common words", "Boost the rare words" or "Use rare-word boost mode" | A pass over the whole text that swaps vague common words for exact, rarer synonyms when the rare-word share is under 8%, aiming for about 10%. It keeps the meaning and register, never uses AI vocabulary such as "delve" or "leverage" and lists each change so you can undo it. It applies to that request unless you ask to keep it on |
+| "Paraphrase this" or "Use paraphrase mode" | The same content in new words and a new order, the way paraphrasing tools such as QuillBot work: clauses moved, sentences turned around, paired items swapped and synonyms that keep the meaning. Every fact, number, name and citation stays, and it never adds AI vocabulary such as "utilize" or "enhance". It applies to that request |
+| "Make this exactly 500 characters", "Cut this to 1,000 words" or "Keep it to at most 2 pages" | An edit, full rewrite or paraphrase (whichever you ask for) that meets the length exactly or stays under the ceiling. Characters count with spaces unless you say "without spaces". Pages are estimated at 500 words per page, or 250 if you say double-spaced. It never invents content to reach a longer target and asks you for details instead |
 | "Do a deeper rewrite of this story" | A rewrite that may also reorder or trim scenes, using only material already in the draft |
 
 ## Installation
@@ -144,7 +146,7 @@ For Gemini, Copilot or another assistant, paste the contents of `SKILL.md` at th
 titus-humanizer/
 ├── skills/titus-humanizer/
 │   ├── SKILL.md                      the rules and workflow
-│   ├── scripts/titus_tools.py        hidden-character cleanup, the AI-habit score and the rarity check
+│   ├── scripts/titus_tools.py        hidden-character cleanup, the AI-habit score, the rarity check and the length check
 │   └── scripts/common_words.txt      the 5,000 most common English words, for the rarity check
 ├── .claude-plugin/                   Claude Code plugin and marketplace files
 ├── chatgpt/gpt-instructions.md       short instructions for a Custom GPT

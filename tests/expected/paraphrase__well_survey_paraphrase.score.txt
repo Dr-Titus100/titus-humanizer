@@ -1,0 +1,12 @@
+# fixture: tests/fixtures/paraphrase/well_survey_paraphrase.txt
+
+AI-habit score: 0.27 (low)
+Words: 71, sentences: 5
+Pattern density: 0.0 per 100 words, sentence-length variation: 0.22, word variety: 0.84
+Hard-rule patterns left: none
+Rhythm check: no sentence under 6 words, no sentence over 25 words and 1 run of three sentences of about the same length
+Hidden characters found: none
+titus-humanizer is a humanizer skill. It isn't an AI detector.
+
+Hits by line:
+  none

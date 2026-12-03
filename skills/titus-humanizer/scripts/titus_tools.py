@@ -5,6 +5,9 @@ Usage:
   python3 titus_tools.py score INPUT                    (score report for one text)
   python3 titus_tools.py report ORIGINAL REWRITE        (before/after report)
   python3 titus_tools.py rarity INPUT [REWRITE]         (word-rarity check, needs common_words.txt)
+  python3 titus_tools.py length INPUT [TARGET UNIT] [--max] [--words-per-page N]
+                                                        (length check, UNIT is chars, chars-no-spaces,
+                                                         words or pages)
 
 Standard library only. The score counts the writing habits this skill edits out.
 titus-humanizer is a humanizer skill. It isn't an AI detector.
@@ -719,6 +722,95 @@ def rarity_report(original, rewrite=None, common=None):
     return "\n".join(lines)
 
 
+# ---------------------------------------------------------------- length
+
+# A full page of single-spaced 12-point text with 1-inch margins holds about 500 words.
+# Double spacing halves that. Page counts are estimates, so the output names the figure it used.
+WORDS_PER_PAGE = 500
+EXACT_PAGE_SHARE = 0.95   # "exactly N pages" means the last page is at least 95% full
+LENGTH_UNITS = {"chars": "characters with spaces", "chars-no-spaces": "characters without spaces",
+                "words": "words", "pages": "pages"}
+
+
+def measure(text, words_per_page=WORDS_PER_PAGE):
+    """Count characters (with and without spaces), words and pages.
+
+    Leading and trailing blank space doesn't count. Inside the text, every space, tab and
+    line break counts as one character in the "with spaces" count. Words are runs of
+    characters between spaces, the way word processors and `wc -w` count them.
+    """
+    body = text.replace("\r\n", "\n").replace("\r", "\n").strip()
+    words = len(body.split())
+    return {"chars": len(body), "chars-no-spaces": len(re.sub(r"\s", "", body)), "words": words,
+            "pages": words / words_per_page, "line_breaks": body.count("\n"),
+            "words_per_page": words_per_page}
+
+
+def target_range(unit, target, at_most=False, words_per_page=WORDS_PER_PAGE):
+    """The lowest and highest count that meets the target, in the unit the count uses."""
+    if unit == "pages":
+        top = int(target * words_per_page)
+        # Every page before the last is full, and the last one is at least 95% full.
+        return (0 if at_most else top - int(words_per_page * (1 - EXACT_PAGE_SHARE))), top
+    return (0 if at_most else int(target)), int(target)
+
+
+def _num(n):
+    return f"{int(n):,}" if float(n).is_integer() else f"{n:,.1f}"
+
+
+def length_report(text, unit=None, target=None, at_most=False, words_per_page=WORDS_PER_PAGE):
+    m = measure(text, words_per_page)
+    lines = [f"Length: {m['words']:,} words, {m['chars']:,} characters with spaces, "
+             f"{m['chars-no-spaces']:,} without spaces, about {m['pages']:.1f} pages "
+             f"at {words_per_page} words per page"]
+    if unit is None:
+        return "\n".join(lines)
+    lo, hi = target_range(unit, target, at_most, words_per_page)
+    count_unit = "words" if unit == "pages" else unit
+    have, name = m[count_unit], LENGTH_UNITS[count_unit]
+    goal = f"{'at most' if at_most else 'exactly'} {_num(target)} {LENGTH_UNITS[unit]}"
+    if unit == "pages":
+        goal += f" at {words_per_page} words per page, which is " + (
+            f"{hi:,} words or fewer" if at_most else f"{lo:,} to {hi:,} words")
+    if lo <= have <= hi:
+        lines.append(f"Target: {goal}. Target met with {have:,} {name}.")
+    elif have > hi:
+        lines.append(f"Target: {goal}. Now {have:,} {name}, so cut {have - hi:,}.")
+    else:
+        lines.append(f"Target: {goal}. Now {have:,} {name}, so add {lo - have:,}.")
+    if count_unit == "chars" and m["line_breaks"]:
+        lines.append(f"Line breaks count as one character each. Microsoft Word leaves paragraph breaks out, "
+                     f"so it may show up to {m['line_breaks']:,} fewer characters with spaces.")
+    if unit == "pages":
+        lines.append("Pages are an estimate. Check the page count in your own editor, "
+                     "since font, spacing and margins change it.")
+    return "\n".join(lines)
+
+
+def parse_length_args(args):
+    """Read [TARGET UNIT] [--max] [--words-per-page N] from the command line."""
+    at_most, wpp, rest = False, WORDS_PER_PAGE, []
+    i = 0
+    while i < len(args):
+        if args[i] == "--max":
+            at_most = True
+        elif args[i] == "--words-per-page" and i + 1 < len(args):
+            wpp = int(args[i + 1])
+            i += 1
+        else:
+            rest.append(args[i])
+        i += 1
+    if not rest:
+        return None, None, at_most, wpp
+    if len(rest) != 2 or rest[1] not in LENGTH_UNITS:
+        raise ValueError("Give the target as a number and a unit: " + ", ".join(LENGTH_UNITS) + ".")
+    target = float(rest[0].replace(",", ""))
+    if target <= 0 or wpp <= 0:
+        raise ValueError("The target and the words per page must be above 0.")
+    return rest[1], target, at_most, wpp
+
+
 # The Part 1 hard rules run from the top of PATTERNS to "chatbot residue".
 HARD_RULES = [label for label, _, _ in PATTERNS[:[p[0] for p in PATTERNS].index("chatbot residue") + 1]]
 NOT_A_DETECTOR = "titus-humanizer is a humanizer skill. It isn't an AI detector."
@@ -777,7 +869,7 @@ def _read(path):
 
 
 def main(argv):
-    if len(argv) < 3 or argv[1] not in ("clean", "score", "report", "rarity"):
+    if len(argv) < 3 or argv[1] not in ("clean", "score", "report", "rarity", "length"):
         sys.exit(__doc__)
     cmd = argv[1]
     if cmd == "clean":
@@ -807,6 +899,12 @@ def main(argv):
             sys.exit(f"The rarity check needs {COMMON_WORDS_FILE} in the same folder as this script.")
         rewrite = _read(argv[3]) if len(argv) > 3 else None
         print(rarity_report(_read(argv[2]), rewrite, common))
+    elif cmd == "length":
+        try:
+            unit, target, at_most, wpp = parse_length_args(argv[3:])
+        except ValueError as e:
+            sys.exit(str(e))
+        print(length_report(_read(argv[2]), unit, target, at_most, wpp))
     else:
         text, _ = report(_read(argv[2]), _read(argv[3]))
         print(text)

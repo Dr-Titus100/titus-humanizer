@@ -1,6 +1,6 @@
 ---
 name: "titus-humanizer"
-description: "Rewrites text so it reads like a careful, plain-spoken person wrote it, removing AI-writing patterns at the word, sentence and story level while keeping every fact. Cleans hidden characters, gives an AI-habit score from 0 to 1 before and after, and reviews drafts on request. Also writes in a short, simple style with small words, and runs a word-rarity check, when asked. Use when the user asks to humanize, polish, rewrite, de-slop or check writing for AI patterns, including emails, reports, slides, resumes, essays and stories."
+description: "Rewrites text so it reads like a careful, plain-spoken person wrote it, removing AI-writing patterns at the word, sentence and story level while keeping every fact. Cleans hidden characters, gives an AI-habit score from 0 to 1 before and after, and reviews drafts on request. Also writes in a short, simple style with small words, runs a word-rarity check, paraphrases text and fits it to an exact or maximum length in characters, words or pages, when asked. Use when the user asks to humanize, polish, rewrite, de-slop or check writing for AI patterns, including emails, reports, slides, resumes, essays and stories."
 ---
 
 # titus-humanizer
@@ -18,9 +18,11 @@ This skill makes writing read like a careful, plain-spoken person wrote it. The 
 - **The user asks for short, simple wording** ("keep it simple", "use small words", "the short version"): use Short and simple mode (after Review mode) for that request. It stays on for later requests only when the user asks for that.
 - **The user asks for a word-rarity check** ("check word rarity", "run the rarity check", "did my rare words survive?"): use Word rarity mode (after Short and simple mode) for that request. It stays on for later requests only when the user asks for that.
 - **The user asks for rarer or less common words** ("use less common words", "boost the rare words", "use rare-word boost mode", "make the vocabulary richer"): use Rare-word boost mode (after Word rarity mode) for that request. It stays on for later requests only when the user asks for that.
+- **The user asks for a paraphrase** ("paraphrase this", "reword this", "use paraphrase mode"): use Paraphrase mode (after Rare-word boost mode) for that request. It stays on for later requests only when the user asks for that.
+- **The user asks for a set length** ("make it exactly 500 characters", "cut this to 1,000 words", "keep it to at most 2 pages"): use Target length mode (after Paraphrase mode) for that request. It works with a light edit, a full rewrite or a paraphrase, whichever the user asked for.
 - **Keep the substance.** Every fact, number, name, date, citation, technical term and real qualification survives. Never invent sources, figures or specifics to make vague text concrete. If a sentence can't be made specific without information you don't have, write the plainest honest version. Numbers, dates, file names, paths, links, error messages and names from code keep their exact form. In notes mode you can also say what detail would help.
 - **Leave quoted text as it is.** Words inside quotation marks, block quotes (lines that start with >), epigraphs and quoted titles stay exactly as written, with their own wording, spelling and punctuation, even when they break a rule in this file. This holds whoever wrote them: a source, a colleague, a customer or the writer. It covers quoted messages, emails and feedback, and the dialogue in a story. Rewrite only the text around a quote, and keep each quote where it was, with its attribution. If a quote has a problem (a typo, a line of dialogue that reads like a debate), point it out in notes or review mode and change it only if the user asks. The hidden-character cleanup in Part 0 still runs inside quotes, because those characters aren't part of the quoted words.
-- **Match the register and the person.** A casual text stays casual, a formal letter stays formal. Keep the writer's point of view (first person stays first person) and their spelling variety. Keep the writer's order of ideas, paragraph breaks and rough length. Cutting padding can make the text shorter, and the edit never adds padding.
+- **Match the register and the person.** A casual text stays casual, a formal letter stays formal. Keep the writer's point of view (first person stays first person) and their spelling variety. Keep the writer's order of ideas, paragraph breaks and rough length. Cutting padding can make the text shorter, and the edit never adds padding. Target length mode is the exception, because it sets the length the user asked for.
 
 ## Workflow
 
@@ -424,6 +426,67 @@ Use this when the user asks for rarer or less common words. It applies to the re
 
 **What it isn't.** A higher share only means less common wording. It doesn't make text better or more human, and it isn't a detector result. In this skill's tests, AI drafts often had a higher share than plain human writing, because the Part 4 words are rare words too. titus-humanizer is a humanizer skill. It isn't an AI detector.
 
+## Paraphrase mode
+
+Use this when the user asks for a paraphrase ("paraphrase this", "reword this", "say this another way", "use paraphrase mode"). It applies to the request where they asked for it, and the next request goes back to the default behavior. When the user asks for it to stay on, use it for every request until they ask to stop.
+
+A paraphrase says the same thing in new words and a new order, the way paraphrasing tools such as QuillBot do. It keeps the content and the rough length, and it changes most sentences, including ones that already follow the rules. That's the difference from the default light edit.
+
+**The moves.** Use several in each paragraph, and mix them so the sentences don't all change the same way.
+- **Move a clause or phrase to the other end of the sentence.** "I finished the degree in May, after two years of coursework" becomes "After two years of coursework, I finished the degree in May." "We built the model at the field station to forecast floods" becomes "To forecast floods, we built the model at the field station."
+- **Swap paired or listed items** when their order carries no meaning: "rainfall and temperature" becomes "temperature and rainfall". Keep the order of steps, rankings, dates and anything the text numbers.
+- **Turn the sentence around.** Make the complement or the object the subject. "My closest experience is downscaling" becomes "Downscaling is the closest experience I have." "The maps reached a 0.93 correlation with the field data" becomes "The correlation between the maps and the field data was 0.93."
+- **Switch between verb and noun forms.** "Comparing the models is most of the work" becomes "Most of the work is the comparison of the models."
+- **Switch the voice where it reads well.** "My thesis fit gamma distributions to the rainfall" becomes "Gamma distributions were fitted to the rainfall for my thesis." Use the passive only when the actor stays clear (Part 3).
+- **Swap words for synonyms that mean the same thing in context:** built and developed, found and discovered, start and begin, every and each, long and lengthy, errors and mistakes. Keep names, technical terms and the terms the field uses.
+- **Swap connectors.** "For these reasons" becomes "Because of this". "So" becomes "As a result" at the start of a new sentence.
+- **Split a long sentence or join two short ones.** "I co-founded a training program, so I am used to explaining methods" can become two sentences, the second starting "As a result, I am used to..."
+- **Move sentences within a paragraph** when the logic allows, such as putting a goal before the work that served it. In emails and answers, the main point stays first.
+- **Use contractions to suit the register.** First-person and casual text can take "I'm" and "haven't". A formal paper keeps the full forms.
+- **Condense a wordy phrase** when the shorter one means the same: "want to make sure they achieve the highest recovery rate on their loans as much as possible" becomes "aim for the highest recovery rate on their loans".
+
+**How far to go.** Change most sentences. As a check, the report's "Words kept from the original" line usually lands between 40% and 70% for a paraphrase. Above 75%, the text is still too close to the original, so take another pass. For a "light" paraphrase, stay near 75%. For a "strong" one, go under 40%.
+
+**Limits.** Paraphrasing tools often change the meaning, add claims and reach for inflated words. This mode keeps the moves and drops those habits.
+- Keep every fact, number, name, date, citation, technical term and qualifier, with the same meaning. "I have not yet bias-corrected the output" can't become "I haven't used bias-corrected output", and "a reconciliation tool" can't become "a reconciliation dashboard". Never add a claim, a result or a sentence the original didn't have.
+- Don't swap in a synonym that shifts the meaning ("a practical sense" and "a realistic understanding" differ). When no synonym fits exactly, keep the word.
+- After moving a phrase, check that it still attaches to the right thing: who did what, where and when.
+- Keep the register, the point of view, the paragraphs and the rough length, within about 10% of the original word count unless Target length mode also applies.
+- Leave quoted text, code, LaTeX commands such as `\textit{...}`, links, numbers and citations exactly as written. A citation can move to the end of its sentence.
+- Follow the hard rules in Part 1 and keep out the Part 4 vocabulary, including the inflated swaps that paraphrasing tools favor (utilize, facilitate, enhance, in order to).
+
+**Steps**
+1. Clean and score the original (Part 0 and Part 7).
+2. Paraphrase sentence by sentence, then read each paragraph whole and fix any order that no longer flows.
+3. Run the Part 7 report. The AI-habit score must not go up a tier, and no hard-rule pattern may appear. Check the "Words kept from the original" line against the range above.
+4. Check every number, name and citation in the original against the paraphrase.
+5. Deliver the paraphrase and the report. Skip the questions from Default behavior, since a paraphrase restates the text as it is.
+
+## Target length mode
+
+Use this when the user asks for a set length, such as "make it exactly 500 characters", "cut this to 1,000 words", "keep it to 2 pages" or "at most 300 words". It applies to the request where they asked for it, and the next request goes back to the default behavior.
+
+**What to change.** Do what the user asked for: an edit in this skill's usual style, a full rewrite or a paraphrase (Paraphrase mode). With no other instruction, edit lightly and change only what the length needs.
+
+**Units.** The `length` command counts the text four ways.
+- **Characters with spaces:** every character, with each space, tab and line break counting as one. Most online forms count this way. Microsoft Word leaves paragraph breaks out of its count, so for text with several paragraphs the command says how many fewer Word may show.
+- **Characters without spaces:** every character except spaces, tabs and line breaks.
+- **Words:** runs of characters between spaces, the way word processors count them. "U-Net" and "2026" each count as one word.
+- **Pages:** an estimate from the word count. Use 500 words per page (single-spaced, 12-point font, 1-inch margins) unless the user gives the spacing or a words-per-page figure. Use 250 for double-spaced text.
+
+When the user says "characters" without saying whether spaces count, count them with spaces, since most forms do, and say so. Leading and trailing blank lines don't count.
+
+**Exactly or at most.** "Exactly", "make it 500" and "cut it to 500" ask for an exact count, and the count must equal the target. "At most", "no more than", "up to", "under" and "a limit of" set a ceiling, and the count must not go over it. Under a ceiling, stay close to it and cut no more than the text needs. For pages, "exactly 2 pages" means every page before the last is full and the last one is at least 95% full, so at 500 words per page it means 975 to 1,000 words.
+
+**Steps**
+1. Run `python3 titus_tools.py length original.txt TARGET UNIT`, with UNIT as `chars`, `chars-no-spaces`, `words` or `pages`. Add `--max` for a ceiling and `--words-per-page 250` for double spacing. The command prints the counts and how many characters or words to cut or add.
+2. To cut, drop padding first: the filler in Parts 3 and 4, repeated points and wordy phrases. Then shorten long phrases and merge sentences. Cut a fact only when nothing else is left, and list each fact you cut under the report.
+3. To add, spell out what the text already says or implies, name the actor and open up compressed phrasing. Never invent a fact, an example or a claim. When the text can't reach the target without new material, stop at the longest honest version, say how many words or characters are missing and ask the user for details to add.
+4. Save the new version and run `length` again. Repeat until it prints "Target met". For an exact character count, finish with small edits: a synonym of a different length, an added or dropped article, or a comma. For an exact word count, add or drop single words.
+5. Run the Part 7 report as usual, and put the `length` command's "Target" line under it.
+
+**Limits.** The hard rules still apply, so never add a semicolon or a dash to hit a count. Quoted text stays as written and counts toward the length. This mode sets its own length, so the default rule to keep the writer's rough length doesn't apply.
+
 ## Worked examples
 
 **Before (light edit):** "I think the new rota mostly works. The handover at 6 is still messy, and honestly nobody reads the shared log. In order to fix this, we should leverage the existing Slack channel to facilitate a seamless handover."
@@ -455,6 +518,13 @@ Use this when the user asks for rarer or less common words. It applies to the re
 **After (story):** "Elena stood at the window and watched the rain, afraid. She decided she could let him go without forgetting him."
 (The rewrite removes the setting-as-mirror line, the stack of body sensations, the decorative smell, the reject-then-assert aphorism and the stated lesson. It keeps her decision, which is the actual event, and names the feeling the body cues pointed to inside the sentence that places her at the window, with no bare "She was afraid." line. It doesn't invent a reason for her fear, because the draft gave none.)
 
+**Before (paraphrase):** "I started the survey project in 2023 because the county had no data on well water. We sampled 120 wells over two summers and sent every sample to the state lab. The results showed nitrate above the federal limit in 14 wells, and most of them were near feedlots. That finding is now part of the county's draft groundwater plan, and the health department has asked us to repeat the sampling in 2027."
+**After (paraphrase):** "Because the county had no data on well water, I began the survey project in 2023. Over two summers, we sampled 120 wells and sent each sample to the state lab. Nitrate was above the federal limit in 14 wells, and most of those wells were near feedlots. The county's draft groundwater plan now includes that finding. The health department has also asked us to sample the wells again in 2027."
+(The paraphrase moves the reason to the front, turns the third sentence around, splits the last one and swaps a few words. Every number and fact stays, and the report shows 67% of the words kept.)
+
+**Target length (exactly 300 characters with spaces), same original:** "I started the survey in 2023 because the county had no well-water data. In two summers, we sampled 120 wells, and the state lab found nitrate above the federal limit in 14, most near feedlots. The county's draft groundwater plan now cites this, and the health department asked us to resample in 2027."
+(The original has 397 characters. The first cut came to 301, so a final small edit changed "Over two summers we" to "In two summers, we" for exactly 300.)
+
 ## Script
 
-`scripts/titus_tools.py`, in this skill's folder, has four commands: `clean`, `score`, `report` and `rarity`. The `rarity` command reads the word list in `scripts/common_words.txt`, which comes from wordfreq by Robyn Speer and is shared under the Creative Commons Attribution-ShareAlike 4.0 license. It uses only the Python standard library, so it runs anywhere Claude or ChatGPT can run Python. If the file is missing, ask the user to install the full skill folder from https://github.com/Dr-Titus100/titus-humanizer.
+`scripts/titus_tools.py`, in this skill's folder, has five commands: `clean`, `score`, `report`, `rarity` and `length`. The `length` command counts characters with and without spaces, words and estimated pages, and checks a text against an exact length or a ceiling. The `rarity` command reads the word list in `scripts/common_words.txt`, which comes from wordfreq by Robyn Speer and is shared under the Creative Commons Attribution-ShareAlike 4.0 license. It uses only the Python standard library, so it runs anywhere Claude or ChatGPT can run Python. If the file is missing, ask the user to install the full skill folder from https://github.com/Dr-Titus100/titus-humanizer.
