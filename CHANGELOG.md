@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Rare-word boost mode now stops by a 20% rare-word share, up from 12%. It still aims for about 10%.
+- Rare-word boost mode now aims for about 14% and stops by 20%, up from about 10% and 12%. A share under 8% still counts as low. The `rarity` command now says the mode aims for about 14%.
 
 ## v1.5.0 (2026-12-03)
 
