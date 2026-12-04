@@ -1,9 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- Rare-word boost mode now aims for about 14% and stops by 20%, up from about 10% and 12%. A share under 8% still counts as low. The `rarity` command now says the mode aims for about 14%.
-
 ## v1.5.0 (2026-12-03)
 
 - A new Paraphrase mode restates a text in new words and a new order, the way paraphrasing tools such as QuillBot work, when the user asks for a paraphrase. It moves clauses and phrases, turns sentences around, swaps paired items, switches between verb and noun forms and between active and passive voice, splits and joins sentences and swaps in synonyms that keep the meaning. It keeps every fact, number, name and citation, adds no claims, follows the hard rules and avoids the Part 4 vocabulary that paraphrasing tools favor, such as "utilize" and "enhance". A paraphrase usually keeps 40% to 70% of the original's words in order, and the report's "Words kept from the original" line shows the figure.
@@ -12,6 +8,7 @@
 - Every mode works on files: plain text, Markdown, LaTeX, Word (.docx, plus .doc, .odt and .rtf with LibreOffice) and PDF. The script reads each one with the standard library and uses pypdf, pdftotext or pdfinfo when they're installed. LaTeX is scored on its body without comments. The skill gives back the same kind of file with its formatting, markup and LaTeX commands kept, and a PDF comes back as a Word or Markdown file.
 - For a page target on a file, Target length mode uses the real page count and ignores the word count. The `length` command lays a Word file out with LibreOffice, compiles a .tex file with LaTeX and reads a PDF's own page count, then says how many pages to cut or add and the document's words per page. It falls back to the page count Word saved, or to the estimate, when no tool can lay the file out. The skill doesn't change fonts, margins or spacing to meet a page count unless the user allows it, and it asks for the source of a PDF.
 - Both modes apply to the request where the user asked for them. The README, the ChatGPT instructions, the skill description and the plugin descriptions mention them, and SKILL.md has a worked example of each.
+- Rare-word boost mode now aims for about 14% and stops by 20%, up from about 10% and 12%. A share under 8% still counts as low. The `rarity` command now says the mode aims for about 14%.
 - New tests in `tests/test_documents.py` build small Word and PDF files and check reading, page counts and the fallbacks. New tests in `tests/test_length.py` cover the counts, targets, ceilings and the command's output. A new paraphrase example in `tests/fixtures/paraphrase/` and a 300-character version in `tests/fixtures/length/` must keep every number, and the paraphrase must keep 40% to 75% of the words and add no pattern.
 
 ## v1.4.0 (2026-12-01)
