@@ -115,13 +115,18 @@ git clone https://github.com/Dr-Titus100/titus-humanizer.git
 cp -r titus-humanizer/skills/titus-humanizer ~/.claude/skills/
 ```
 
-### ChatGPT
-
-In the ChatGPT app, go to Skills, select Create, then select "Upload from your computer" and choose `titus-humanizer.zip`. OpenAI lists skills for Business, Enterprise, Healthcare and Edu workspaces, and a workspace admin may need to turn them on. OpenAI's guide is [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt).
-
 ### Codex
 
-Codex loads skills from `~/.agents/skills` in your home folder, or from `.agents/skills` inside a project:
+Add this repository as a plugin marketplace and install the plugin:
+
+```
+codex plugin marketplace add Dr-Titus100/titus-humanizer
+codex plugin add titus-humanizer@titus-humanizer
+```
+
+You can also run `codex`, type `/plugins` and install Titus Humanizer from the list. To update it later, run `codex plugin marketplace upgrade titus-humanizer`. OpenAI's guide is [Package your plugin](https://developers.openai.com/plugins/build/plugins).
+
+To copy the skill folder in by hand instead, put it in `~/.agents/skills` in your home folder, or in `.agents/skills` inside a project:
 
 ```
 git clone https://github.com/Dr-Titus100/titus-humanizer.git
@@ -129,7 +134,14 @@ mkdir -p ~/.agents/skills
 cp -r titus-humanizer/skills/titus-humanizer ~/.agents/skills/
 ```
 
-OpenAI's guide is [Build skills](https://developers.openai.com/codex/build-skills).
+### ChatGPT
+
+ChatGPT has two ways in. If neither is open to your plan, use the Custom GPT below.
+
+- **Upload the skill.** In the sidebar, select Plugins, open the Skills tab, select Add, then select "Upload from your computer" and choose `titus-humanizer.zip`. OpenAI lists skills for Business, Enterprise, Healthcare and Edu workspaces, and a workspace admin may need to turn them on. OpenAI's guide is [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt).
+- **Install the plugin in the desktop app.** In Work mode, open the Plugins Directory, select Add, then Add Marketplace, and enter `Dr-Titus100/titus-humanizer`. Titus Humanizer then appears under its own source, ready to install. If you already ran the Codex command above, the source is there already. Restart the app if it doesn't appear.
+
+The plugin isn't in OpenAI's public Plugins Directory, so ChatGPT on the web can't install it from a search.
 
 ### A Custom GPT, or any other chat assistant
 
@@ -150,6 +162,8 @@ titus-humanizer/
 │   ├── scripts/titus_tools.py        hidden-character cleanup, the AI-habit score, the rarity check and the length check
 │   └── scripts/common_words.txt      the 5,000 most common English words, for the rarity check
 ├── .claude-plugin/                   Claude Code plugin and marketplace files
+├── plugin.json                       ChatGPT and Codex plugin file
+├── .agents/plugins/marketplace.json  ChatGPT and Codex marketplace file
 ├── chatgpt/gpt-instructions.md       short instructions for a Custom GPT
 ├── tests/                            checks for the script, with resume and prose examples
 ├── .github/workflows/tests.yml       runs the tests on every push and pull request
