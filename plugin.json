@@ -1,0 +1,38 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "titus-humanizer",
+  "version": "1.5.0",
+  "description": "Rewrites text so it reads like a careful, plain-spoken person wrote it. Cleans hidden characters, scores AI-writing patterns before and after, and reviews drafts on request. Also writes in a short, simple style, checks or raises word rarity, paraphrases text and fits it to a set length, when asked.",
+  "author": {
+    "name": "Titus Nyarko Nde",
+    "url": "https://github.com/Dr-Titus100"
+  },
+  "homepage": "https://github.com/Dr-Titus100/titus-humanizer",
+  "repository": "https://github.com/Dr-Titus100/titus-humanizer",
+  "license": "MIT",
+  "keywords": [
+    "writing",
+    "humanize",
+    "editing",
+    "plain-language",
+    "ai-writing",
+    "style"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Titus Humanizer",
+        "shortDescription": "Rewrites text to read like a careful, plain-spoken person wrote it, and scores AI-writing habits.",
+        "longDescription": "Rewrites text so it reads like a careful, plain-spoken person wrote it. Cleans hidden characters, scores AI-writing patterns before and after, and reviews drafts on request. Also writes in a short, simple style, checks or raises word rarity, paraphrases text and fits it to a set length, when asked. Works on pasted text and on PDF, Word, Markdown and LaTeX files.",
+        "developerName": "Titus Nyarko Nde",
+        "category": "Productivity",
+        "websiteURL": "https://github.com/Dr-Titus100/titus-humanizer",
+        "defaultPrompt": [
+          "Humanize this draft and show the AI-habit score before and after.",
+          "Paraphrase this paragraph.",
+          "Cut this text to at most 300 words."
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "titus-humanizer",
+  "interface": {
+    "displayName": "Titus Humanizer"
+  },
+  "plugins": [
+    {
+      "name": "titus-humanizer",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
