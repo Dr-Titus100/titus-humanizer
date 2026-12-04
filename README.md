@@ -124,7 +124,13 @@ codex plugin marketplace add Dr-Titus100/titus-humanizer
 codex plugin add titus-humanizer@titus-humanizer
 ```
 
-You can also run `codex`, type `/plugins` and install Titus Humanizer from the list. To update it later, run `codex plugin marketplace upgrade titus-humanizer`. OpenAI's guide is [Package your plugin](https://developers.openai.com/plugins/build/plugins).
+The second command installs the plugin. To install it from a menu instead, after the first command:
+
+1. Run `codex` in your terminal to start a Codex session.
+2. Type `/plugins` in that session to open the plugin browser, which lists plugins by marketplace.
+3. Find Titus Humanizer in the list, under its own marketplace of the same name, and install it.
+
+To update it later, run `codex plugin marketplace upgrade titus-humanizer`. OpenAI's guide is [Package your plugin](https://developers.openai.com/plugins/build/plugins).
 
 To copy the skill folder in by hand instead, put it in `~/.agents/skills` in your home folder, or in `.agents/skills` inside a project:
 
