@@ -1,11 +1,6 @@
 # Changelog
 
-## Unreleased
-
-- The repository is now a plugin for ChatGPT and Codex as well as Claude Code. A new `plugin.json` at the top of the repository describes the plugin in OpenAI's format, and `.agents/plugins/marketplace.json` lists it, so `codex plugin marketplace add Dr-Titus100/titus-humanizer` installs it in Codex and the ChatGPT desktop app. The README explains both.
-- A new test, `tests/test_plugin_files.py`, checks that the Claude and OpenAI plugin files give the same name and version, that the CHANGELOG has a section for that version and that each file leads to the skill. A release now bumps the version in three files: `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `plugin.json`.
-
-## v1.5.0 (2026-12-03)
+## v1.5.0 (2026-12-04)
 
 - A new Paraphrase mode restates a text in new words and a new order, the way paraphrasing tools such as QuillBot work, when the user asks for a paraphrase. It moves clauses and phrases, turns sentences around, swaps paired items, switches between verb and noun forms and between active and passive voice, splits and joins sentences and swaps in synonyms that keep the meaning. It keeps every fact, number, name and citation, adds no claims, follows the hard rules and avoids the Part 4 vocabulary that paraphrasing tools favor, such as "utilize" and "enhance". A paraphrase usually keeps 40% to 70% of the original's words in order, and the report's "Words kept from the original" line shows the figure.
 - A new Target length mode edits, rewrites or paraphrases a text to an exact length or under a ceiling, in characters with or without spaces, words or pages. Pages are estimated at 500 words per page, or 250 for double-spaced text. It cuts padding before facts, never invents content to reach a longer target and asks the user for details when the text falls short.
@@ -15,6 +10,8 @@
 - Both modes apply to the request where the user asked for them. The README, the ChatGPT instructions, the skill description and the plugin descriptions mention them, and SKILL.md has a worked example of each.
 - Rare-word boost mode now aims for about 14% and stops by 20%, up from about 10% and 12%. A share under 8% still counts as low. The `rarity` command now says the mode aims for about 14%.
 - New tests in `tests/test_documents.py` build small Word and PDF files and check reading, page counts and the fallbacks. New tests in `tests/test_length.py` cover the counts, targets, ceilings and the command's output. A new paraphrase example in `tests/fixtures/paraphrase/` and a 300-character version in `tests/fixtures/length/` must keep every number, and the paraphrase must keep 40% to 75% of the words and add no pattern.
+- The repository is now a plugin for ChatGPT and Codex as well as Claude Code. A new `plugin.json` at the top of the repository describes the plugin in OpenAI's format, and `.agents/plugins/marketplace.json` lists it, so `codex plugin marketplace add Dr-Titus100/titus-humanizer` installs it in Codex and the ChatGPT desktop app. The README explains both.
+- A new test, `tests/test_plugin_files.py`, checks that the Claude and OpenAI plugin files give the same name and version, that the CHANGELOG has a section for that version and that each file leads to the skill. A release now bumps the version in three files: `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `plugin.json`.
 
 ## v1.4.0 (2026-12-01)
 
