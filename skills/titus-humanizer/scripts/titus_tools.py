@@ -614,7 +614,7 @@ COMMON_LIST_SIZE = 5000
 # Rare-word boost mode treats a share under LOW_SHARE as low, for texts of at least BOOST_MIN_WORDS words.
 # Plain human prose in the tests sits from about 2% to 14%, so 8% marks the plain end of that range.
 LOW_SHARE = 0.08
-BOOST_TARGET = 0.10
+BOOST_TARGET = 0.14
 BOOST_MIN_WORDS = 100
 _SENTENCE_START = re.compile(r"(?:\A|[.!?][\"'\u201d\u2019)\]]*|\n)\s*(?:[-*\u2022]\s+)?$")
 

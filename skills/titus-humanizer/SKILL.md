@@ -412,7 +412,7 @@ Use this when the user asks for rarer or less common words. It applies to the re
 **Steps**
 1. Do the edit the user asked for, or take the text as it is if they asked only for the boost. Then run `python3 titus_tools.py rarity original.txt rewrite.txt` (or `rarity FILE` for unedited text).
 2. If the share isn't low, say so in one line and change nothing.
-3. If it's low, go through the whole text once. Where a common word is vague, swap in a rarer synonym that says the same thing more exactly ("stopped" becomes "halted" when the work stopped for good, "said" becomes "conceded" when the speaker gave in). Where a sentence implies something it doesn't say, a precise word can make it explicit. Aim for about 10%, and stop by 12%.
+3. If it's low, go through the whole text once. Where a common word is vague, swap in a rarer synonym that says the same thing more exactly ("stopped" becomes "halted" when the work stopped for good, "said" becomes "conceded" when the speaker gave in). Where a sentence implies something it doesn't say, a precise word can make it explicit. Aim for about 14%, and stop by 20%.
 4. Run `rarity` and the Part 7 report again. The AI-habit score must not go up a tier, and no hard-rule pattern may appear. Undo any swap that adds a pattern.
 5. Under the report, add the before and after shares and one line listing each change, such as "Changed: stopped to halted, said to conceded", so the user can undo any of them.
 
